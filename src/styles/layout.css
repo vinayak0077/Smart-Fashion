@@ -1,0 +1,38 @@
+/* layout.css: page structure helpers (prefix l-). Uses ONLY tokens. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.l-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+/* Reserve the navbar's height so mounting it later never makes the page jump (PART 3.8). */
+.l-header {
+  min-height: var(--space-8);
+}
+.l-main {
+  flex: 1 0 auto;
+  padding-block: var(--space-7);
+}
+.l-footer {
+  min-height: var(--space-8);
+  border-top: var(--border-hairline);
+}
+.l-stack > * + * {
+  margin-top: var(--space-4);
+}
+.l-grid {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .l-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

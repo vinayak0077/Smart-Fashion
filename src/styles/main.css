@@ -1,0 +1,13 @@
+/* main.css: the ONE stylesheet every page links (PART 3.9).
+   Cascade order is fixed by @layer, so later layers win without specificity fights:
+   reset < tokens < base < layout < components < pages < utilities.
+   tokens.css is imported unchanged, straight from PART 2, into the "tokens" layer. */
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+@import url('./fonts.css');
+@import url('./tokens.css') layer(tokens);
+@import url('./reset.css') layer(reset);
+@import url('./base.css') layer(base);
+@import url('./layout.css') layer(layout);
+@import url('./components/shell.css') layer(components);
+@import url('./utilities.css') layer(utilities);

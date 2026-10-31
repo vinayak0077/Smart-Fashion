@@ -1,0 +1,65 @@
+/* base.css: default look of plain HTML elements. Uses ONLY tokens from tokens.css. */
+html {
+  scroll-padding-top: var(--space-8); /* anchor links are not hidden under the sticky navbar */
+}
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+}
+h1 {
+  font-size: var(--text-3xl);
+}
+h2 {
+  font-size: var(--text-2xl);
+}
+h3 {
+  font-size: var(--text-xl);
+}
+h4 {
+  font-size: var(--text-lg);
+}
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--color-accent-hover);
+}
+strong {
+  font-weight: 600;
+}
+small {
+  font-size: var(--text-sm);
+}
+hr {
+  border: 0;
+  border-top: var(--border-hairline);
+}
+
+/* Visible keyboard focus on EVERY interactive element (WCAG 2.2 AA, decision D30). */
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+/* <main tabindex="-1"> receives focus from script after navigation; no ring needed there. */
+main:focus {
+  outline: none;
+}
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}

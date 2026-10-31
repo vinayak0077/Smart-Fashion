@@ -1,0 +1,100 @@
+:root {
+  /* ===== PALETTE: EDIT HERE ================================================ */
+  --palette-ink:        #111111;   /* near-black text, admin sidebar */
+  --palette-paper:      #FAF8F5;   /* page background (warm off-white) */
+  --palette-white:      #FFFFFF;   /* cards, inputs, text on dark/accent */
+  --palette-stone-100:  #F1EEE9;   /* alternate surface */
+  --palette-stone-200:  #E7E2DA;   /* hairlines, borders */
+  --palette-stone-400:  #B9B2A7;   /* stronger borders, disabled */
+  --palette-stone-600:  #6B6862;   /* muted text */
+  --palette-denim-100:  #DCE5EF;   /* soft accent background */
+  --palette-denim-500:  #2B4A6F;   /* ACCENT (buttons, links, focus ring) */
+  --palette-denim-700:  #1C3350;   /* accent hover/pressed */
+  --palette-sand-300:   #C8B8A2;   /* highlight, labels, editorial details */
+  --palette-red-100:    #F6DEDC;
+  --palette-red-600:    #B3261E;   /* sale price, errors */
+  --palette-green-100:  #DDEBE4;
+  --palette-green-700:  #2F6B4F;   /* success, in stock */
+  --palette-amber-100:  #F5E8CF;
+  --palette-amber-800:  #8A5A12;   /* warnings, low stock */
+
+  /* ===== SEMANTIC ROLES: components use ONLY these ========================= */
+  --color-bg:             var(--palette-paper);
+  --color-surface:        var(--palette-white);
+  --color-surface-alt:    var(--palette-stone-100);
+  --color-text:           var(--palette-ink);
+  --color-text-muted:     var(--palette-stone-600);
+  --color-border:         var(--palette-stone-200);
+  --color-border-strong:  var(--palette-stone-400);
+  --color-accent:         var(--palette-denim-500);
+  --color-accent-hover:   var(--palette-denim-700);
+  --color-accent-soft:    var(--palette-denim-100);
+  --color-on-accent:      var(--palette-white);
+  --color-highlight:      var(--palette-sand-300);
+  --color-focus-ring:     var(--palette-denim-500);
+  --color-sale:           var(--palette-red-600);
+  --color-error:          var(--palette-red-600);
+  --color-error-soft:     var(--palette-red-100);
+  --color-success:        var(--palette-green-700);
+  --color-success-soft:   var(--palette-green-100);
+  --color-warning:        var(--palette-amber-800);
+  --color-warning-soft:   var(--palette-amber-100);
+  --color-disabled:       var(--palette-stone-400);
+
+  /* Navbar (see D27) */
+  --color-nav-fg-over-hero: var(--palette-white);
+  --color-nav-fg-solid:     var(--palette-ink);
+  --color-nav-bg-solid:     var(--palette-paper);
+  --color-hero-text:        var(--palette-white);
+  --color-hero-scrim:       rgb(17 17 17 / 0.40);   /* keep >= 0.30 so white text stays legible */
+
+  /* Admin */
+  --color-admin-sidebar-bg:   var(--palette-ink);
+  --color-admin-sidebar-fg:   var(--palette-white);
+  --color-admin-sidebar-active: var(--palette-denim-500);
+
+  /* ===== TYPOGRAPHY ======================================================== */
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --text-xs:   clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  --text-sm:   clamp(0.8125rem, 0.79rem + 0.12vw, 0.9rem);
+  --text-base: clamp(0.9375rem, 0.91rem + 0.15vw, 1rem);
+  --text-lg:   clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-xl:   clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --text-2xl:  clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --text-3xl:  clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --text-hero: clamp(3rem, 1.5rem + 8vw, 9rem);       /* "Fashion as a Class" */
+  --leading-tight: 1.1;
+  --leading-body:  1.6;
+  --tracking-caps: 0.14em;                            /* uppercase labels, nav */
+
+  /* ===== SPACING, SHAPE, ELEVATION ======================================== */
+  --space-1: 0.25rem;  --space-2: 0.5rem;  --space-3: 0.75rem;  --space-4: 1rem;
+  --space-5: 1.5rem;   --space-6: 2rem;    --space-7: 3rem;     --space-8: 4rem;
+  --space-9: 6rem;     --space-10: 8rem;
+  --container-max: 1360px;
+  --container-pad: clamp(1rem, 4vw, 3rem);
+  --radius-sm: 2px;  --radius-md: 4px;  --radius-pill: 999px;   /* editorial = sharp corners */
+  --shadow-sm: 0 1px 2px rgb(17 17 17 / 0.06);
+  --shadow-md: 0 8px 24px rgb(17 17 17 / 0.10);
+  --border-hairline: 1px solid var(--color-border);
+
+  /* ===== MOTION ============================================================ */
+  --duration-fast: 150ms;  --duration-base: 250ms;  --duration-slow: 500ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ===== LAYERING ========================================================== */
+  --z-nav: 100;  --z-menu: 200;  --z-modal: 300;  --z-toast: 400;
+}
+
+/* Breakpoints (CSS cannot use variables in media queries; use these exact values everywhere):
+   sm 480px | md 768px | lg 1024px | xl 1280px | 2xl 1536px   (mobile-first, min-width) */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

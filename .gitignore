@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+
+# Secrets: NEVER commit real keys. Only .env.example (placeholders) is tracked.
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Supabase local secrets and temp state
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+supabase/functions/.env.*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/

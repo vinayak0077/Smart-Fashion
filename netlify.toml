@@ -1,0 +1,12 @@
+# Netlify build settings. Headers and redirects are NOT written here: they are generated into
+# dist/_headers and dist/_redirects by `npm run build` (scripts/hosting.mjs). If you add a
+# [[headers]] block here, Netlify gives it priority over the generated _headers file.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Phase 9 (hardening) will add the Edge Function that injects SEO tags into product, category,
+# collection, article and page HTML. Intentionally not configured in Phase 0.

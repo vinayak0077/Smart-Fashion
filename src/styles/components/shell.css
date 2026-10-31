@@ -1,0 +1,70 @@
+/* components/shell.css: skip link, live region, <noscript> message, the "Setup required"
+   screen and the Phase 0 placeholder card. Uses ONLY tokens. */
+
+.c-skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-radius: var(--radius-sm);
+  transform: translateY(-300%); /* hidden until it receives keyboard focus */
+}
+.c-skip-link:focus {
+  transform: none;
+  color: var(--color-on-accent);
+}
+
+.c-noscript {
+  padding: var(--space-4) var(--container-pad);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  text-align: center;
+}
+
+/* Setup-required screen: shown when configuration is missing (never shows values). */
+.c-setup {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: var(--border-hairline);
+  border-left: var(--space-1) solid var(--color-warning);
+  border-radius: var(--radius-md);
+}
+.c-setup__title {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-3);
+}
+.c-setup__list {
+  margin: var(--space-4) 0;
+  padding-left: var(--space-5);
+}
+.c-setup__name {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.c-setup__reason {
+  color: var(--color-text-muted);
+}
+
+/* Phase 0 placeholder card */
+.c-placeholder {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44rem;
+  margin: 0 auto var(--space-6);
+  padding: var(--space-6);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+.c-placeholder__label {
+  color: var(--color-text-muted);
+}
+.c-placeholder__status {
+  color: var(--color-success);
+  font-weight: 600;
+}

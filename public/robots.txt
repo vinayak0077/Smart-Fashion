@@ -1,0 +1,9 @@
+# Smart Fashion robots.txt  (PART 3.1)
+# The Sitemap line is added in Phase 9, when sitemap.xml generation exists.
+User-agent: *
+Disallow: /admin
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-confirmation
+Disallow: /track-order
