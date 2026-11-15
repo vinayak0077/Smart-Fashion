@@ -1,0 +1,80 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+@layer components {
+  .c-toast-region {
+    position: fixed;
+    inset-inline: var(--space-4);
+    inset-block-end: var(--space-4);
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: center;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .c-toast-region {
+      inset-inline: auto var(--space-5);
+      align-items: flex-end;
+    }
+  }
+
+  .c-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    inline-size: 100%;
+    max-inline-size: 26rem;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: var(--border-hairline);
+    border-inline-start: var(--space-1) solid var(--color-accent);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+
+  .c-toast--success { border-inline-start-color: var(--color-success); }
+  .c-toast--warning { border-inline-start-color: var(--color-warning); }
+  .c-toast--error { border-inline-start-color: var(--color-error); }
+
+  .c-toast--success .c-icon--check { color: var(--color-success); }
+  .c-toast--warning .c-icon--alert { color: var(--color-warning); }
+  .c-toast--error .c-icon--alert { color: var(--color-error); }
+
+  .c-toast__text {
+    flex: 1;
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .c-toast__action,
+  .c-toast__close {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 var(--space-2);
+    background: none;
+    border: 0;
+    color: var(--color-accent);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .c-toast__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+  }
+
+  .c-toast__action:focus-visible,
+  .c-toast__close:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* END OF FILE */

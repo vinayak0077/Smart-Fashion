@@ -1,0 +1,82 @@
+/* @path: src/styles/admin/content.css */
+/* Admin content module (PLAN_P8_content 023): markdown editor, article/page/section forms, content tabs and lists.
+   Semantic tokens only; sizes in rem or tokens. Cards, badges and toolbar reuse the .a-orders__* classes from orders.css. */
+
+/* ---- forms and drawer ---- */
+.a-content-form { display: grid; gap: var(--space-4); }
+.a-content-drawer { display: grid; gap: var(--space-4); min-width: 0; }
+.a-content-picture { display: grid; gap: var(--space-2); }
+.a-content-picture__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+/* ---- markdown editor (src/admin/components/markdown-editor.js) ---- */
+.a-md { display: grid; gap: var(--space-2); min-width: 0; }
+.a-md__tabs { display: inline-flex; gap: var(--space-1); }
+.a-md__tab {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.a-md__tab[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+.a-md__count { margin: 0; color: var(--color-text-muted); font-size: var(--text-xs); }
+.a-md__note { margin: 0; color: var(--color-text-muted); font-size: var(--text-xs); }
+.a-md textarea { font-family: var(--font-body); line-height: var(--leading-body); min-height: 16rem; resize: vertical; }
+.a-md__preview {
+  display: none;
+  min-height: 16rem;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-hairline);
+  overflow-wrap: anywhere;
+  line-height: var(--leading-body);
+}
+.a-md__preview[hidden] { display: none; }
+.a-md--previewing .a-md__preview { display: block; }
+.a-md--previewing .c-field__control { display: none; }
+.a-md__preview img { max-width: 100%; height: auto; }
+.a-md__preview h1, .a-md__preview h2, .a-md__preview h3 { font-family: var(--font-display); line-height: var(--leading-tight); }
+
+/* ---- tabs on the home page content screen ---- */
+.a-content-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-4); border-bottom: var(--border-hairline); }
+.a-content-tabs__tab {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-hairline);
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.a-content-tabs__tab[aria-selected="true"] {
+  color: var(--color-text);
+  font-weight: 500;
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  border-bottom-color: var(--color-accent);
+}
+.a-content-panel[hidden] { display: none; }
+
+/* ---- ordered lists (sections, banners, announcement bars) ---- */
+.a-content-list { display: grid; gap: var(--space-3); }
+.a-content-item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-hairline);
+}
+.a-content-item__main { display: grid; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.a-content-item__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (min-width: 48rem) {
+  .a-content-item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}
+
+/* ---- open button in the articles and pages tables ---- */
+.a-reviews__open { background: none; border: 0; padding: 0; color: var(--color-accent); font: inherit; text-align: start; cursor: pointer; text-decoration: underline; }
+.a-reviews__open:hover { color: var(--color-accent-hover); }
+
+/* END OF FILE */

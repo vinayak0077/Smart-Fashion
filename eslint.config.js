@@ -1,3 +1,4 @@
+// @path: eslint.config.js
 // ESLint (flat config). Two project-specific rules matter most:
 //  1. The Supabase SDK may be imported ONLY inside src/adapters/backend/ and src/adapters/storage/
 //     (PART 0.4 / decision D02). Anywhere else it is an error.
@@ -52,6 +53,7 @@ export default [
       'test-results/**',
       'public/**',
       'supabase/functions/**',
+      'file_placer_bucket/**',
     ],
   },
   js.configs.recommended,
@@ -94,3 +96,4 @@ export default [
     rules: { 'no-restricted-imports': 'off' },
   },
 ];
+// END OF FILE

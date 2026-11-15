@@ -1,0 +1,206 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+/* order-details.css (PLAN_P5 018): read-only order view and its print layout. Tokens only. */
+@layer components {
+  .c-order-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-inline-size: 0;
+  }
+
+  .c-order-details__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .c-order-details__print-title {
+    display: none;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+  }
+
+  .c-order-details__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+  }
+
+  .c-order-details__meta,
+  .c-order-details__status {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .c-order-details__status strong {
+    color: var(--color-text);
+  }
+
+  .c-order-details__print {
+    align-self: flex-start;
+    margin-block-start: var(--space-2);
+  }
+
+  .c-order-details__note {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-warning-soft);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+  }
+
+  /* ---- progress ---- */
+  .c-order-details__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .c-order-details__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block-start: var(--space-2);
+    border-block-start: 2px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .c-order-details__step.is-done {
+    border-block-start-color: var(--color-success);
+    color: var(--color-text);
+  }
+
+  .c-order-details__step-date {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* ---- blocks ---- */
+  .c-order-details__block {
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-hairline);
+  }
+
+  .c-order-details__subtitle {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+
+  .c-order-details__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .c-order-details__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .c-order-details__thumb {
+    inline-size: 4rem;
+    block-size: 5rem;
+    object-fit: cover;
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-sm);
+  }
+
+  .c-order-details__thumb--empty {
+    display: block;
+  }
+
+  .c-order-details__item-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-inline-size: 0;
+  }
+
+  .c-order-details__item-name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .c-order-details__item-meta {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .c-order-details__item-price {
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  .c-order-details__rows {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+  }
+
+  .c-order-details__label,
+  .c-order-details__value {
+    margin: 0;
+  }
+
+  .c-order-details__label.is-strong,
+  .c-order-details__value.is-strong {
+    padding-block-start: var(--space-2);
+    border-block-start: var(--border-hairline);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .c-order-details__value {
+    text-align: end;
+  }
+
+  .c-order-details__tax {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .c-order-details__address {
+    margin: 0;
+    font-style: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- paper: plain page, no site header or footer, no buttons ---- */
+  @media print {
+    .l-header,
+    .l-footer,
+    .c-skip-link,
+    .c-order-details__print {
+      display: none;
+    }
+
+    .c-order-details__print-title {
+      display: block;
+    }
+
+    .c-order-details__block,
+    .c-order-details__item {
+      break-inside: avoid;
+    }
+  }
+}
+
+/* END OF FILE */

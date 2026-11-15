@@ -1,0 +1,195 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+@layer components {
+  .c-filter-panel__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .c-filter-panel__group {
+    margin: 0;
+    padding: 0;
+    padding-block-end: var(--space-4);
+    border: 0;
+    border-block-end: var(--border-hairline);
+    min-inline-size: 0;
+  }
+
+  .c-filter-panel__legend {
+    padding: 0;
+    margin-block-end: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .c-filter-panel__price {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .c-filter-panel__price-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .c-filter-panel__price-label {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .c-filter-panel__number {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-hairline);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+  }
+
+  .c-filter-panel__number:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .c-filter-panel__error {
+    margin: var(--space-2) 0 0;
+    color: var(--color-error);
+    font-size: var(--text-sm);
+  }
+
+  .c-filter-panel__error[hidden] {
+    display: none;
+  }
+
+  .c-filter-panel__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .c-filter-panel__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .c-filter-panel__option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 2.75rem;
+    cursor: pointer;
+  }
+
+  /* The real checkbox stays in the page (keyboard and screen readers) but is drawn through its label. */
+  .c-filter-panel__input {
+    position: absolute;
+    inline-size: 100%;
+    block-size: 100%;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .c-filter-panel__text {
+    font-size: var(--text-sm);
+    text-transform: capitalize;
+  }
+
+  .c-filter-panel__option--size {
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    padding-inline: var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-hairline);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .c-filter-panel__option--size .c-filter-panel__text {
+    text-transform: none;
+  }
+
+  .c-filter-panel__option--size:has(:checked) {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .c-filter-panel__swatch {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    background: var(--swatch, var(--color-surface-alt));
+    border: var(--border-hairline);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .c-filter-panel__option--color:has(:checked) .c-filter-panel__text,
+  .c-filter-panel__option--fit:has(:checked) .c-filter-panel__text {
+    font-weight: 600;
+  }
+
+  .c-filter-panel__option--color:has(:checked) .c-filter-panel__swatch {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  .c-filter-panel__option--fit::before,
+  .c-filter-panel__option--stock::before {
+    content: '';
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: var(--border-hairline);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .c-filter-panel__option--fit:has(:checked)::before,
+  .c-filter-panel__option--stock:has(:checked)::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .c-filter-panel__option:has(:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .c-filter-panel__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .c-filter-panel__done {
+    display: none;
+  }
+
+  .c-filter-panel--drawer .c-filter-panel__done {
+    display: block;
+  }
+
+  .c-filter-panel--drawer .c-filter-panel__footer {
+    position: sticky;
+    inset-block-end: 0;
+    padding-block: var(--space-3);
+    background: var(--color-surface);
+  }
+}
+
+/* END OF FILE */

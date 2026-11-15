@@ -1,0 +1,184 @@
+/* account-shell.css (PLAN_P6 024): frame for every account section. Tokens only (no raw colours or pixel sizes). */
+
+.c-account {
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.c-account__head {
+  margin-block-end: var(--space-6);
+}
+
+.c-account__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.c-account__title:focus {
+  outline: none;
+}
+
+.c-account__title:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.c-account__who {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.c-account__layout {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+/* ---- sidebar ---- */
+
+.c-account__nav {
+  border: var(--border-hairline);
+  background: var(--color-surface);
+}
+
+.c-account__menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.c-account__menu-toggle::after {
+  content: '';
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-inline-end: 2px solid currentcolor;
+  border-block-end: 2px solid currentcolor;
+  transform: rotate(45deg);
+}
+
+.c-account__nav[data-open='true'] .c-account__menu-toggle::after {
+  transform: rotate(225deg);
+}
+
+.c-account__menu {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-hairline);
+}
+
+.c-account__nav[data-open='true'] .c-account__menu {
+  display: block;
+}
+
+.c-account__menu-item + .c-account__menu-item {
+  border-block-start: var(--border-hairline);
+}
+
+.c-account__menu-item--last {
+  border-block-start: var(--border-hairline);
+}
+
+.c-account__link {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.c-account__link:hover {
+  background: var(--color-surface-alt);
+}
+
+.c-account__link[aria-current='page'] {
+  border-inline-start-color: var(--color-accent);
+  background: var(--color-surface-alt);
+  font-weight: 600;
+}
+
+.c-account__link:focus-visible,
+.c-account__menu-toggle:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.c-account__signout {
+  color: var(--color-text-muted);
+}
+
+.c-account__signout:disabled {
+  color: var(--color-disabled);
+  cursor: default;
+}
+
+/* ---- content ---- */
+
+.c-account__content {
+  min-width: 0;
+  min-height: var(--space-9);
+}
+
+.c-account__content[aria-busy='true'] {
+  opacity: 0.7;
+}
+
+/* ---- wide screens: menu always visible beside the content ---- */
+
+@media (min-width: 48em) {
+  .c-account__layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .c-account__nav {
+    position: sticky;
+    top: var(--space-6);
+  }
+
+  .c-account__menu-toggle {
+    display: none;
+  }
+
+  .c-account__menu,
+  .c-account__nav[data-open='true'] .c-account__menu {
+    display: block;
+    border-block-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .c-account__link,
+  .c-account__menu-toggle::after {
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
+  }
+}
+
+/* END OF FILE */

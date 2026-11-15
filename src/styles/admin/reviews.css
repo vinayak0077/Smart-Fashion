@@ -1,0 +1,25 @@
+/* @path: src/styles/admin/reviews.css */
+/* Reviews list, review drawer and moderation actions (PLAN_P8_reviews 013). Reuses a-orders__* for cards, toolbar, badges and panels; only extras live here. Semantic tokens only. */
+
+.a-reviews__open { font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; color: inherit; text-align: start; }
+.a-reviews__stars { letter-spacing: var(--space-1); white-space: nowrap; color: var(--color-accent); }
+.a-reviews__title { display: block; font-weight: 600; }
+.a-reviews__sub { display: block; color: var(--color-text-muted, inherit); overflow-wrap: anywhere; }
+.a-reviews__flags { display: block; color: var(--color-warning); }
+.a-reviews__drawer { display: grid; gap: var(--space-4); }
+.a-reviews__details { display: grid; gap: var(--space-2); margin: 0; }
+.a-reviews__detail { display: grid; gap: var(--space-1); grid-template-columns: minmax(8rem, 1fr) 2fr; }
+.a-reviews__detail dt { color: var(--color-text-muted, inherit); }
+.a-reviews__detail dd { margin: 0; overflow-wrap: anywhere; }
+.a-reviews__text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-reviews__actions { display: grid; gap: var(--space-4); }
+.a-reviews__move-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.a-reviews__panel { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); padding: var(--space-3); border: var(--border-hairline); }
+.a-reviews__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.a-reviews__field { display: grid; gap: var(--space-1); }
+.a-reviews__label { font-weight: 600; }
+.a-reviews__hint { margin: 0; color: var(--color-text-muted, inherit); }
+.a-reviews__textarea { width: 100%; font: inherit; padding: var(--space-2); border: var(--border-hairline); background: inherit; color: inherit; resize: vertical; }
+.a-reviews__error { margin: 0; color: var(--color-danger, var(--color-warning)); }
+
+/* END OF FILE */

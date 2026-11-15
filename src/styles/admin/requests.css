@@ -1,0 +1,15 @@
+/* @path: src/styles/admin/requests.css */
+/* Requests list and request details (PLAN_P8_support 016). Reuses a-orders__* and a-timeline__*; only extras live here. Semantic tokens only. */
+
+.a-requests__alerts { display: block; color: var(--color-warning); }
+.a-requests__thread { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.a-requests__message { margin: 0; padding: var(--space-3); border: var(--border-hairline); }
+.a-requests__message--staff { border-inline-start: var(--space-1) solid var(--color-accent); }
+.a-requests__message--note { border-inline-start: var(--space-1) solid var(--color-warning); }
+.a-requests__message-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.a-requests__message-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-requests__field { display: grid; gap: var(--space-1); }
+.a-requests__label { font-weight: 600; }
+.a-requests__select { width: 100%; min-height: var(--space-8); padding: var(--space-2); }
+
+/* END OF FILE */

@@ -1,0 +1,103 @@
+/* auth.css (PLAN_P4 006): layout shared by /login, /signup, /forgot-password, /reset-password and /auth/callback. */
+@layer pages {
+  .l-auth {
+    display: grid;
+    justify-items: center;
+    padding-block: var(--space-9);
+  }
+  .c-auth-card {
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    padding: var(--space-7);
+    background: var(--color-surface);
+    border: var(--border-hairline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    animation: c-auth-in var(--duration-slow) var(--ease-standard) both;
+  }
+  .c-auth-card__title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+  }
+  .c-auth-card__lead {
+    margin: 0 0 var(--space-6);
+    color: var(--color-text-muted);
+  }
+  .c-auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-block-end: var(--space-6);
+    border-block-end: var(--border-hairline);
+  }
+  .c-auth-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    border-block-end: 2px solid transparent;
+  }
+  .c-auth-tab[aria-current='page'] {
+    color: var(--color-text);
+    border-block-end-color: var(--color-accent);
+  }
+  .c-auth-tab:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: -2px;
+  }
+  .c-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block: var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .c-auth-divider::before,
+  .c-auth-divider::after {
+    content: '';
+    flex: 1;
+    border-block-start: var(--border-hairline);
+  }
+  .c-auth-card__foot {
+    margin: var(--space-6) 0 0;
+    text-align: center;
+  }
+  .c-auth-actions {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-start: var(--space-5);
+  }
+  .c-auth-actions .c-button {
+    inline-size: 100%;
+    justify-content: center;
+  }
+  @keyframes c-auth-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-2));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (max-width: 30em) {
+    .l-auth {
+      padding-block: var(--space-6);
+    }
+    .c-auth-card {
+      padding: var(--space-5);
+      border-radius: var(--radius-sm);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c-auth-card {
+      animation: none;
+    }
+  }
+}
+/* END OF FILE */

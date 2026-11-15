@@ -1,0 +1,29 @@
+/* @path: src/styles/admin/date-range-picker.css */
+/* Admin date range picker (PLAN_P7 023). Field styles come from components/basics.css. */
+@layer components {
+  .a-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3) var(--space-4);
+  }
+  .a-range .c-field {
+    margin-block-end: 0;
+  }
+  .a-range__custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+  .a-range__custom[hidden] {
+    display: none;
+  }
+  .a-range__summary {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+}
+
+/* END OF FILE */

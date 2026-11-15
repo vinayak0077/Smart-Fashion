@@ -1,0 +1,75 @@
+/* payment-methods.css (PLAN_P5 011). Uses ONLY tokens. Prefix c-payment. */
+.c-payment {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.c-payment__legend {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  margin-bottom: var(--space-4);
+  padding: 0;
+}
+.c-payment__list {
+  display: grid;
+  gap: var(--space-3);
+}
+.c-payment__option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.c-payment__option:has(input:checked) {
+  border-color: var(--color-accent);
+}
+.c-payment__option input {
+  margin-top: var(--space-1);
+  accent-color: var(--color-accent);
+}
+.c-payment__option label {
+  display: grid;
+  gap: var(--space-1);
+  cursor: pointer;
+  flex: 1;
+}
+.c-payment__option.is-unavailable {
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+.c-payment__option.is-unavailable label {
+  cursor: not-allowed;
+}
+.c-payment__note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.c-payment__charge {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-warning);
+}
+.c-payment__cod-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  font-size: var(--text-sm);
+}
+.c-payment__cod-confirm[hidden] {
+  display: none;
+}
+.c-payment__check {
+  margin-top: var(--space-1);
+  accent-color: var(--color-accent);
+}
+
+/* END OF FILE */

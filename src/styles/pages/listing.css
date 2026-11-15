@@ -1,0 +1,191 @@
+/* listing.css (PLAN_P3 019): layout for /shop, /category/:slug, /collections/:slug and /search.
+   Tokens only. The sidebar breakpoint (64em) must match FILTER_SIDEBAR_QUERY in components/filter-panel.js (P3-19).
+   Imported by src/styles/main.css (item 033), not by listing.js (P3-21). */
+
+/* ---------- page heading ---------- */
+.c-listing-head {
+  padding-block: var(--space-6) var(--space-5);
+}
+
+.c-listing-head__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+}
+
+.c-listing-head__lead,
+.c-listing-head__description {
+  max-width: 60ch;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+
+.c-listing-head__media {
+  margin: 0 0 var(--space-5);
+  overflow: hidden;
+  background: var(--color-surface-alt);
+}
+
+.c-listing-head__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 3;
+  object-fit: cover;
+}
+
+/* ---------- breadcrumbs ---------- */
+.c-crumbs {
+  margin: 0 0 var(--space-3);
+}
+
+.c-crumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.c-crumbs__item + .c-crumbs__item::before {
+  content: "/";
+  margin-right: var(--space-2);
+}
+
+.c-crumbs__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.c-crumbs__link:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.c-crumbs__link:focus-visible {
+  outline: 0.125rem solid var(--color-focus-ring);
+  outline-offset: 0.125rem;
+}
+
+/* ---------- search box (search page) ---------- */
+.c-search-form {
+  display: flex;
+  gap: var(--space-3);
+  max-width: 40rem;
+  margin-top: var(--space-4);
+}
+
+.c-search-form__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-hairline);
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.c-search-form__input:focus-visible {
+  outline: 0.125rem solid var(--color-focus-ring);
+  outline-offset: 0.125rem;
+}
+
+/* ---------- layout: filters beside the grid on wide screens ---------- */
+.l-listing {
+  display: block;
+}
+
+.l-listing[hidden] {
+  display: none;
+}
+
+.l-listing__main {
+  min-width: 0;
+}
+
+@media (min-width: 64em) {
+  .l-listing {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  .l-listing--single,
+  .l-listing:has(> .l-listing__sidebar[hidden]) {
+    display: block;
+  }
+
+  .l-listing__sidebar {
+    position: sticky;
+    top: var(--space-8);
+    max-height: calc(100dvh - var(--space-9));
+    overflow-y: auto;
+  }
+}
+
+/* ---------- product grid ---------- */
+.c-listing__body {
+  margin-top: var(--space-4);
+}
+
+.c-listing__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48em) {
+  .c-listing__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
+  }
+}
+
+@media (min-width: 80em) {
+  .c-listing__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.c-listing__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.c-listing__status {
+  margin-block: var(--space-5);
+}
+
+.c-listing__clear {
+  margin-top: var(--space-4);
+}
+
+.c-listing__more {
+  display: flex;
+  justify-content: center;
+  margin-block: var(--space-7);
+}
+
+.c-listing__more[hidden] {
+  display: none;
+}
+
+/* END OF FILE */

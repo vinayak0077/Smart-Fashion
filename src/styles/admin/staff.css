@@ -1,0 +1,76 @@
+/* @path: src/styles/admin/staff.css */
+/* Staff page (PLAN_P7 056). Tokens only. */
+.a-staff__lead {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.a-staff__forms {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+.a-staff__details {
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.a-staff__summary {
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.a-staff__form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-block-start: var(--border-hairline);
+}
+
+.a-staff__intro {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.a-staff__message {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-soft);
+  color: var(--color-error);
+}
+
+.a-staff__message[hidden],
+.a-staff__confirm[hidden] {
+  display: none;
+}
+
+.a-staff__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.a-staff__role {
+  min-inline-size: 10rem;
+}
+
+.a-staff__confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.a-staff__ask,
+.a-staff__note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* END OF FILE */

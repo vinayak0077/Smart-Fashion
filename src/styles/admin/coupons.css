@@ -1,0 +1,19 @@
+/* @path: src/styles/admin/coupons.css */
+/* Coupons list and the coupon drawer (PLAN_P8_coupons 013). Reuses a-orders__* for cards, toolbar, badges and panels; only extras live here. Semantic tokens only. */
+
+.a-coupons__code { font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; color: inherit; }
+.a-coupons__sub { display: block; color: var(--color-text-muted, inherit); }
+.a-coupons__row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.a-coupons__drawer { display: grid; gap: var(--space-4); }
+.a-coupons__form { display: grid; gap: var(--space-3); }
+.a-coupons__pair { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.a-coupons__group { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); border: var(--border-hairline); }
+.a-coupons__legend { font-weight: 600; padding: 0 var(--space-1); }
+.a-coupons__check { display: flex; align-items: flex-start; gap: var(--space-2); }
+.a-coupons__check-text { display: grid; gap: var(--space-1); }
+.a-coupons__check-hint { margin: 0; color: var(--color-text-muted, inherit); }
+.a-coupons__summary { margin: 0; padding: var(--space-3); border: var(--border-hairline); border-inline-start: var(--space-1) solid var(--color-accent); overflow-wrap: anywhere; }
+.a-coupons__warnings { margin: 0; padding-inline-start: var(--space-4); color: var(--color-warning); }
+.a-coupons__usage { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+
+/* END OF FILE */

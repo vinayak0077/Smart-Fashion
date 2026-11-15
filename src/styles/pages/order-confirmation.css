@@ -1,0 +1,82 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+/* order-confirmation.css (PLAN_P5 020): layout of /order-confirmation/:orderNumber. Tokens only.
+   Classes used by order-confirmation.js: .l-order-confirmation (+ __headline with data-tone, __title, __message, __actions, __note, __details). */
+@layer pages {
+  .l-order-confirmation {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-inline-size: 44rem;
+    margin-inline: auto;
+    min-inline-size: 0;
+  }
+
+  .l-order-confirmation__headline {
+    padding: var(--space-5);
+    background: var(--color-surface-alt);
+    border-inline-start: var(--space-1) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .l-order-confirmation__headline[data-tone='success'] {
+    background: var(--color-success-soft);
+    border-inline-start-color: var(--color-success);
+  }
+
+  .l-order-confirmation__headline[data-tone='info'] {
+    background: var(--color-accent-soft);
+  }
+
+  .l-order-confirmation__headline[data-tone='warning'] {
+    background: var(--color-warning-soft);
+    border-inline-start-color: var(--color-warning);
+  }
+
+  .l-order-confirmation__headline[data-tone='error'] {
+    background: var(--color-error-soft);
+    border-inline-start-color: var(--color-error);
+  }
+
+  .l-order-confirmation__title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+  }
+
+  .l-order-confirmation__message {
+    margin: 0;
+  }
+
+  .l-order-confirmation__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .l-order-confirmation__note {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .l-order-confirmation__details {
+    min-inline-size: 0;
+  }
+
+  @media print {
+    .l-order-confirmation__actions,
+    .l-order-confirmation__note {
+      display: none;
+    }
+
+    .l-order-confirmation__headline {
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+  }
+}
+
+/* END OF FILE */

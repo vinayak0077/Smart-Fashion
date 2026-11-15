@@ -63,7 +63,10 @@ export function buildHeaders({ supabaseOrigin } = {}) {
     ['default-src', "'self'"],
     ['script-src', "'self'", 'https://checkout.razorpay.com', 'https://challenges.cloudflare.com'],
     ['style-src', "'self'"],
-    ['img-src', "'self'", 'data:', supabase],
+    // PLAN_P5 015: cdn.razorpay.com holds the bank and wallet logos shown in Razorpay's window;
+    // lumberjack-metrics is its second reporting address. Not tested on a live site yet (P0-15):
+    // if the payment window looks broken, open the browser console and look for "Content Security Policy" lines.
+    ['img-src', "'self'", 'data:', supabase, 'https://cdn.razorpay.com'],
     ['font-src', "'self'"],
     [
       'connect-src',
@@ -71,6 +74,7 @@ export function buildHeaders({ supabaseOrigin } = {}) {
       supabase,
       'https://api.razorpay.com',
       'https://lumberjack.razorpay.com',
+      'https://lumberjack-metrics.razorpay.com',
     ],
     [
       'frame-src',
@@ -115,3 +119,5 @@ export function buildHeaders({ supabaseOrigin } = {}) {
 
   return { text, warnings };
 }
+
+// END OF FILE

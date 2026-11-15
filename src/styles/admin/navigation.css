@@ -1,0 +1,18 @@
+/* @path: src/styles/admin/navigation.css */
+/* Navigation menus page (PLAN_P8-A 021). Tokens only; shared classes are in categories.css. */
+.a-nav__menus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.a-nav__rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+/* END OF FILE */

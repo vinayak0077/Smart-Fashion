@@ -1,0 +1,95 @@
+/* auth-forms.css (PLAN_P4 005/004). Form layout, messages, remember-me row, CAPTCHA box, inbox state, Google button. */
+@layer components {
+  .c-auth-form {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .c-auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .c-auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .c-auth-check__input {
+    inline-size: var(--space-5);
+    block-size: var(--space-5);
+    accent-color: var(--color-accent);
+  }
+  .c-auth-link {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .c-auth-link:hover {
+    color: var(--color-accent-hover);
+  }
+  .c-auth-submit,
+  .c-auth-google {
+    inline-size: 100%;
+    min-height: 3rem;
+  }
+  .c-auth-submit:disabled,
+  .c-auth-google:disabled {
+    cursor: progress;
+  }
+
+  .c-auth-message {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+  }
+  .c-auth-message[hidden] {
+    display: none;
+  }
+  .c-auth-message[data-type='error'] {
+    background: var(--color-error-soft);
+    color: var(--color-error);
+  }
+  .c-auth-message[data-type='success'] {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+  }
+
+  .c-captcha[hidden] {
+    display: none;
+  }
+  .c-captcha__note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .c-auth-inbox {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+  .c-auth-inbox__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+  }
+  .c-auth-inbox p {
+    margin: 0;
+  }
+
+  .c-auth-google-wrap {
+    display: grid;
+    gap: var(--space-3);
+  }
+}
+/* END OF FILE */

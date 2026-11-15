@@ -1,0 +1,2 @@
+place - to place every file in bucket in folder wrt paths
+df- default files copied like progress plan architecture

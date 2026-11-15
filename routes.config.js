@@ -177,6 +177,13 @@ export const ROUTES = [
     phase: 6,
   },
   {
+    name: 'account-profile',
+    pattern: '/account/profile',
+    template: '/account.html',
+    access: 'authenticated',
+    phase: 6,
+  },
+  {
     name: 'account-orders',
     pattern: '/account/orders',
     template: '/account.html',

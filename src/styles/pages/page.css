@@ -1,0 +1,119 @@
+/* @path: src/styles/pages/page.css */
+/* page.css (PLAN_P6 037): content pages (/pages/<slug>). Tokens only. Prefix c-page. */
+.c-page {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.c-page__header {
+  margin-block: var(--space-5);
+}
+
+.c-page__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.c-page__updated {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.c-page__toc {
+  margin-block-end: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+}
+
+.c-page__toc-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.c-page__toc-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.c-page__toc-item--l3 {
+  padding-inline-start: var(--space-4);
+}
+
+.c-page__body {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.c-page__body h2,
+.c-page__body h3 {
+  scroll-margin-block-start: var(--space-8);
+  margin: var(--space-6) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.c-page__body h2 {
+  font-size: var(--text-xl);
+}
+
+.c-page__body h3 {
+  font-size: var(--text-lg);
+}
+
+.c-page__body p,
+.c-page__body ul,
+.c-page__body ol {
+  margin: 0 0 var(--space-4);
+}
+
+.c-page__body ul,
+.c-page__body ol {
+  padding-inline-start: var(--space-5);
+}
+
+.c-page__body a {
+  color: var(--color-accent);
+}
+
+.c-page__body table {
+  display: block;
+  max-width: 100%;
+  margin-block-end: var(--space-4);
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.c-page__body th,
+.c-page__body td {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline);
+  text-align: start;
+}
+
+.c-page__body blockquote {
+  margin: 0 0 var(--space-4);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+
+@media print {
+  .c-page__toc {
+    display: none;
+  }
+}
+
+/* END OF FILE */

@@ -1,0 +1,100 @@
+/* cart-line.css (PLAN_P4 013). Tokens only. */
+@layer components {
+  .c-cart-line {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-block-end: var(--border-hairline);
+  }
+  .c-cart-line__media {
+    display: block;
+    aspect-ratio: 4 / 5;
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .c-cart-line__image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .c-cart-line__body {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .c-cart-line__name {
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  a.c-cart-line__name:hover {
+    text-decoration: underline;
+  }
+  .c-cart-line__meta,
+  .c-cart-line__subtotal,
+  .c-cart-line__discount {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .c-cart-line__subtotal {
+    color: var(--color-text);
+  }
+  .c-cart-line__discount {
+    color: var(--color-success);
+  }
+  .c-cart-line__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .c-cart-line__remove,
+  .c-cart-line__fix {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .c-cart-line__remove:disabled {
+    color: var(--color-disabled);
+    cursor: progress;
+  }
+  .c-cart-line__remove:focus-visible,
+  .c-cart-line__fix:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  .c-cart-line__notice {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    background: var(--color-warning-soft);
+    color: var(--color-text);
+  }
+  .c-cart-line__notice[data-severity='error'] {
+    background: var(--color-error-soft);
+    color: var(--color-error);
+  }
+  .c-cart-line[aria-busy='true'] {
+    opacity: 0.6;
+  }
+  @media (min-width: 40em) {
+    .c-cart-line {
+      grid-template-columns: 8rem 1fr;
+    }
+  }
+}
+/* END OF FILE */

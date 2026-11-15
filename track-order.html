@@ -3,54 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Track your order - Smart Fashion (placeholder)</title>
-    <meta
-      name="description"
-      content="Placeholder for the Track your order page. The real page is built in Phase 5."
-    />
-    <!-- PLACEHOLDER (Phase 0): replace this whole file in Phase 5. Remove "noindex" and set a real
-         title, description and canonical when the real page is built. -->
-    <meta name="robots" content="noindex, nofollow" />
+    <title>Track your order - Smart Fashion</title>
+    <meta name="description" content="Find your Smart Fashion order with your order number and the email you used at checkout." />
+    <!-- The page itself can be found in search, but the page only ever shows an order after the right number and email. -->
     <link rel="canonical" href="%SITE_URL%/track-order" />
     <meta name="theme-color" content="%THEME_COLOR%" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Smart Fashion" />
-    <meta property="og:title" content="Track your order - Smart Fashion (placeholder)" />
-    <meta
-      property="og:description"
-      content="Placeholder for the Track your order page. The real page is built in Phase 5."
-    />
+    <meta property="og:title" content="Track your order - Smart Fashion" />
+    <meta property="og:description" content="Find your Smart Fashion order with your order number and the email you used at checkout." />
     <meta property="og:url" content="%SITE_URL%/track-order" />
     <meta property="og:image" content="%SITE_URL%/brand/og-default.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Track your order - Smart Fashion (placeholder)" />
-    <meta
-      name="twitter:description"
-      content="Placeholder for the Track your order page. The real page is built in Phase 5."
-    />
-    <meta name="twitter:image" content="%SITE_URL%/brand/og-default.jpg" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link
-      rel="preload"
-      href="/fonts/inter-latin-400-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/cormorant-garamond-latin-500-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles/main.css" />
-    <script type="module" src="/src/pages/placeholder.js"></script>
+    <script type="module" src="/src/pages/track-order.js"></script>
   </head>
-  <body data-page="track-order" data-phase="5" data-label="Track your order">
+  <body data-page="track-order">
     <a class="c-skip-link" href="#main">Skip to content</a>
     <header id="site-header" class="l-header" data-mount="navbar"></header>
-    <main id="main" class="l-main l-container" tabindex="-1"></main>
+    <main id="main" class="l-main l-container" tabindex="-1">
+      <div id="track-root" class="l-track-order">
+        <h1 class="l-track-order__title">Track your order</h1>
+        <p class="l-track-order__intro">Enter your order number and the email address you used at checkout.</p>
+        <div id="track-form" class="l-track-order__form"></div>
+        <div id="track-result" class="l-track-order__result" aria-live="polite"></div>
+      </div>
+    </main>
     <footer id="site-footer" class="l-footer" data-mount="footer"></footer>
     <div id="sf-live-polite" class="u-visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <noscript
@@ -60,3 +41,4 @@
     >
   </body>
 </html>
+<!-- END OF FILE -->

@@ -1,0 +1,18 @@
+/* @path: src/styles/admin/analytics.css */
+/* Analytics / Reports page and report table (PLAN_P8_analytics 013). Reuses a-orders__* for lead, toolbar, hint and status; only extras live here. Semantic tokens only. */
+
+.a-analytics__controls { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: start; }
+.a-analytics__demo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.a-analytics__check { margin: 0; }
+.a-analytics__definition { margin: 0; padding: var(--space-3); border: var(--border-hairline); overflow-wrap: anywhere; }
+.a-analytics__message { margin: 0; padding: var(--space-4); border: var(--border-hairline); color: var(--color-text-muted, inherit); overflow-wrap: anywhere; }
+.a-analytics__table-wrap { display: grid; gap: var(--space-3); }
+.a-analytics__scroll { max-width: 100%; overflow-x: auto; }
+.a-analytics__table { width: 100%; border-collapse: collapse; }
+.a-analytics__caption { text-align: start; padding-block-end: var(--space-2); color: var(--color-text-muted, inherit); }
+.a-analytics__head, .a-analytics__cell { padding: var(--space-2) var(--space-3); border-block-end: var(--border-hairline); text-align: start; vertical-align: top; }
+.a-analytics__head { font-weight: 600; white-space: nowrap; }
+.a-analytics__head--num, .a-analytics__cell--num { text-align: end; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.a-analytics__total .a-analytics__cell { font-weight: 600; border-block-start: var(--border-hairline); }
+
+/* END OF FILE */

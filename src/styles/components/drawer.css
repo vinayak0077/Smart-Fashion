@@ -1,0 +1,85 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+@layer components {
+  .is-scroll-locked {
+    overflow: hidden;
+  }
+
+  .c-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-menu);
+  }
+
+  .c-drawer[hidden] {
+    display: none;
+  }
+
+  .c-drawer__backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-text) 45%, transparent);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .c-drawer__panel {
+    position: absolute;
+    inset-block: 0;
+    inline-size: min(24rem, 100%);
+    max-inline-size: 92vw;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: var(--shadow-md);
+    transition: transform var(--duration-base) var(--ease-standard);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .c-drawer--left .c-drawer__panel {
+    inset-inline-start: 0;
+    transform: translateX(-100%);
+  }
+
+  .c-drawer--right .c-drawer__panel {
+    inset-inline-end: 0;
+    transform: translateX(100%);
+  }
+
+  .c-drawer.is-open .c-drawer__backdrop {
+    opacity: 1;
+  }
+
+  .c-drawer.is-open .c-drawer__panel {
+    transform: none;
+  }
+
+  .c-drawer__close {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    margin: var(--space-2);
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .c-drawer__close:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .c-drawer__body {
+    flex: 1;
+    padding: 0 var(--space-5) var(--space-6);
+  }
+}
+
+/* END OF FILE */

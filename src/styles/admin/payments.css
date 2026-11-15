@@ -1,0 +1,32 @@
+/* @path: src/styles/admin/payments.css */
+/* Payments page, payment drawer and Cash on Delivery actions (PLAN_P8_payments 013). Reuses a-orders__* for cards, toolbar, badges and panels; only extras live here. Semantic tokens only. */
+
+.a-payments__summary { display: grid; gap: var(--space-3); }
+.a-payments__defs { display: grid; gap: var(--space-1); margin: 0; padding: var(--space-3); border: var(--border-hairline); }
+.a-payments__def { display: grid; gap: var(--space-1); grid-template-columns: minmax(8rem, 1fr) 4fr; }
+.a-payments__def dt { font-weight: 600; }
+.a-payments__def dd { margin: 0; color: var(--color-text-muted, inherit); overflow-wrap: anywhere; }
+.a-payments__open { font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; color: inherit; text-align: start; }
+.a-payments__bad { color: var(--color-danger, var(--color-warning)); border-color: var(--color-danger, var(--color-warning)); }
+.a-payments__sub { display: block; color: var(--color-text-muted, inherit); overflow-wrap: anywhere; }
+.a-payments__flag { display: block; color: var(--color-warning); }
+.a-payments__drawer { display: grid; gap: var(--space-4); }
+.a-payments__details { display: grid; gap: var(--space-2); margin: 0; }
+.a-payments__detail { display: grid; gap: var(--space-1); grid-template-columns: minmax(8rem, 1fr) 2fr; }
+.a-payments__detail dt { color: var(--color-text-muted, inherit); }
+.a-payments__detail dd { margin: 0; overflow-wrap: anywhere; }
+.a-payments__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.a-payments__item { padding: var(--space-2) var(--space-3); border: var(--border-hairline); overflow-wrap: anywhere; }
+.a-payments__text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-payments__actions { display: grid; gap: var(--space-4); }
+.a-payments__buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.a-payments__panel { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); padding: var(--space-3); border: var(--border-hairline); }
+.a-payments__row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.a-payments__field { display: grid; gap: var(--space-1); }
+.a-payments__label { font-weight: 600; }
+.a-payments__hint { margin: 0; color: var(--color-text-muted, inherit); }
+.a-payments__input, .a-payments__textarea { width: 100%; box-sizing: border-box; font: inherit; padding: var(--space-2); border: var(--border-hairline); background: inherit; color: inherit; }
+.a-payments__textarea { resize: vertical; }
+.a-payments__error { margin: 0; color: var(--color-danger, var(--color-warning)); }
+
+/* END OF FILE */

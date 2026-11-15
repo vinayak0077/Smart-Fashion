@@ -1,0 +1,225 @@
+/* Editorial feed, the "Exploring" section. Mobile-first: 1 column, md 2 columns, lg 12-column magazine grid. */
+@layer components {
+  .c-feed {
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: var(--space-8) var(--container-pad);
+  }
+
+  .c-feed__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+
+  .c-feed__heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+    color: var(--color-text);
+  }
+
+  .c-feed__all {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+
+  .c-feed__all:hover {
+    color: var(--color-accent-hover);
+  }
+
+  .c-feed__all:focus-visible,
+  .c-feed__link:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .c-feed__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .c-feed__card {
+    min-width: 0;
+  }
+
+  .c-feed__link {
+    display: grid;
+    gap: var(--space-3);
+    height: 100%;
+    align-content: start;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .c-feed__figure {
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: var(--color-surface-alt);
+  }
+
+  .c-feed__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-standard);
+  }
+
+  .c-feed__link:hover .c-feed__image {
+    transform: scale(1.03);
+  }
+
+  .c-feed__body {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  .c-feed__label {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-highlight);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+
+  .c-feed__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+  }
+
+  .c-feed__card--lead .c-feed__title,
+  .c-feed__card--wide .c-feed__title {
+    font-size: var(--text-2xl);
+  }
+
+  .c-feed__excerpt {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    color: var(--color-text-muted);
+  }
+
+  .c-feed__date {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Tablet: two columns. With exactly 3 articles the first one spans both so there is no orphan. */
+  @media (min-width: 768px) {
+    .c-feed__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .c-feed__grid[data-count='1'] .c-feed__card,
+    .c-feed__grid[data-count='3'] .c-feed__card--lead {
+      grid-column: 1 / -1;
+    }
+
+    .c-feed__grid[data-count='3'] .c-feed__card--lead .c-feed__figure {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  /* Desktop: 12-column magazine grid. */
+  @media (min-width: 1024px) {
+    .c-feed__grid {
+      grid-template-columns: repeat(12, 1fr);
+      gap: var(--space-6);
+    }
+
+    .c-feed__card--lead {
+      grid-column: span 6;
+    }
+
+    .c-feed__card--row {
+      grid-column: span 6;
+    }
+
+    .c-feed__card--tile {
+      grid-column: span 3;
+    }
+
+    /* Lead card is tall and spans the rows of the small cards beside it. */
+    .c-feed__grid[data-count='3'] .c-feed__card--lead {
+      grid-column: span 6;
+      grid-row: span 2;
+    }
+
+    .c-feed__grid:not([data-count='1']):not([data-count='2']):not([data-count='3']) .c-feed__card--lead {
+      grid-row: span 3;
+    }
+
+    .c-feed__grid[data-count='3'] .c-feed__card--lead .c-feed__figure {
+      aspect-ratio: 4 / 5;
+    }
+
+    /* Two articles: large 7 columns + 5 columns. */
+    .c-feed__grid[data-count='2'] .c-feed__card--lead {
+      grid-column: span 7;
+    }
+
+    .c-feed__grid[data-count='2'] .c-feed__card--tile {
+      grid-column: span 5;
+    }
+
+    /* One article: wide card, image left, text right. */
+    .c-feed__grid[data-count='1'] .c-feed__card--wide {
+      grid-column: 1 / -1;
+    }
+
+    .c-feed__card--wide .c-feed__link {
+      grid-template-columns: 7fr 5fr;
+      align-items: center;
+      gap: var(--space-7);
+    }
+
+    .c-feed__card--wide .c-feed__figure {
+      aspect-ratio: 4 / 3;
+    }
+
+    /* Small row cards: image left, text right. */
+    .c-feed__card--row .c-feed__link {
+      grid-template-columns: 2fr 3fr;
+      align-items: center;
+      gap: var(--space-5);
+    }
+
+    .c-feed__card--row .c-feed__figure {
+      aspect-ratio: 1 / 1;
+    }
+
+    .c-feed__card--row .c-feed__excerpt {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-feed__image {
+      transition: none;
+    }
+
+    .c-feed__link:hover .c-feed__image {
+      transform: none;
+    }
+  }
+}
+
+/* END OF FILE */

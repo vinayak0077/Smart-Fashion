@@ -1,0 +1,31 @@
+/* @path: src/styles/admin/returns.css */
+/* Returns list and return details (PLAN_P8-E 015). Reuses a-orders__* and a-timeline__*; only extras live here. Semantic tokens only. */
+
+.a-returns__notice {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  border: var(--border-hairline);
+}
+.a-returns__result {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.a-returns__comment { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-returns__receive { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.a-returns__receive-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.a-returns__receive-name { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+.a-returns__select {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-hairline);
+  font: inherit;
+}
+.a-returns__ok { color: var(--color-success); }
+.a-returns__no { color: var(--color-text-muted); }
+
+/* END OF FILE */

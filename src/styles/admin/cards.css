@@ -1,0 +1,67 @@
+/* @path: src/styles/admin/cards.css */
+/* Admin empty state and stat cards (PLAN_P7 024). Tokens only. */
+@layer components {
+  .a-empty {
+    border: var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .a-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-surface);
+    border: var(--border-hairline);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .a-stat--link {
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .a-stat--link:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-sm);
+  }
+  .a-stat--link:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  .a-stat__label {
+    margin: 0;
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .a-stat__value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+    font-variant-numeric: lining-nums tabular-nums; /* P7-23: the display font draws 1 and 0 like the letters I and O */
+  }
+  .a-stat__change {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .a-stat__change--good { color: var(--color-success); }
+  .a-stat__change--bad { color: var(--color-error); }
+  .a-stat__hint {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .a-stat.is-loading .a-stat__value {
+    min-inline-size: 5rem;
+    color: transparent;
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-sm);
+  }
+}
+
+/* END OF FILE */

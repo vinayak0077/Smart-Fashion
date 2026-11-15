@@ -1,0 +1,77 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+@layer components {
+  .c-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+  }
+
+  .c-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-text) 55%, transparent);
+  }
+
+  .c-modal__dialog {
+    position: relative;
+    inline-size: 100%;
+    max-block-size: 90vh;
+    overflow-y: auto;
+    padding: var(--space-5);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+
+  .c-modal__dialog--sm { max-inline-size: 26rem; }
+  .c-modal__dialog--md { max-inline-size: 36rem; }
+  .c-modal__dialog--lg { max-inline-size: 52rem; }
+
+  .c-modal__title {
+    margin: 0 var(--space-6) var(--space-4) 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+  }
+
+  .c-modal__close {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .c-modal__close:focus-visible,
+  .c-modal__dialog:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .c-modal__body > :first-child { margin-block-start: 0; }
+  .c-modal__body > :last-child { margin-block-end: 0; }
+
+  .c-modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-block-start: var(--space-5);
+  }
+}
+
+/* END OF FILE */

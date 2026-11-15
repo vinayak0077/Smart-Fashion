@@ -1,0 +1,187 @@
+/*
+ * Home page (PLAN_P3 007). Styles the blocks built by src/components/home-sections.js and src/pages/home.js.
+ * Hero: components/hero.css. Exploring feed: components/editorial-feed.css. Product card: components/product-card.css.
+ * Tokens only. Breakpoints: 768px and 1024px.
+ */
+
+.l-home-block {
+  padding-block: var(--space-8);
+}
+
+/* Heading row shared by the product sections */
+.c-home-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+.c-home-section__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+}
+
+.c-home-section__all {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  color: var(--color-text);
+}
+
+.c-home-section__all:hover {
+  color: var(--color-accent);
+}
+
+.c-home-section__all:focus-visible {
+  outline: 0.1875rem solid var(--color-focus-ring);
+  outline-offset: 0.25rem;
+}
+
+/* Product grid (featured collection, new arrivals) */
+.c-home-products__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Banner */
+.c-home-banner {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-block-size: 22rem;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-surface-alt);
+  color: var(--color-hero-text);
+}
+
+.c-home-banner__image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.c-home-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-hero-scrim);
+}
+
+.c-home-banner__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+}
+
+.c-home-banner__title {
+  margin: 0;
+  max-inline-size: 20ch;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+.c-home-banner__text {
+  margin: 0;
+  max-inline-size: 36rem;
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+}
+
+.c-home-banner__cta {
+  display: inline-block;
+  margin-block-start: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border: 0.0625rem solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
+}
+
+.c-home-banner__cta:hover {
+  background-color: var(--color-hero-text);
+  color: var(--palette-ink);
+}
+
+.c-home-banner__cta:focus-visible {
+  outline: 0.1875rem solid var(--color-hero-text);
+  outline-offset: 0.25rem;
+}
+
+/* A banner with no image: dark text on the alternate surface, no scrim */
+.c-home-banner--text-only {
+  min-block-size: 0;
+  color: var(--color-text);
+}
+
+.c-home-banner--text-only::before {
+  content: none;
+}
+
+.c-home-banner--text-only .c-home-banner__cta:hover {
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.c-home-banner--text-only .c-home-banner__cta:focus-visible {
+  outline-color: var(--color-focus-ring);
+}
+
+@media (min-width: 768px) {
+  .l-home-block {
+    padding-block: var(--space-9);
+  }
+
+  .c-home-products__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
+  }
+
+  .c-home-banner {
+    min-block-size: 28rem;
+  }
+
+  .c-home-banner__content {
+    padding: var(--space-8) var(--space-7);
+  }
+}
+
+@media (min-width: 1024px) {
+  .c-home-products__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-home-banner__cta {
+    transition: none;
+  }
+}
+
+/* END OF FILE */

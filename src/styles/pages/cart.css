@@ -1,0 +1,45 @@
+/* cart.css (PLAN_P4 016): cart layout. Two columns on wide screens, one column on phones. Tokens only. */
+@layer pages {
+  .c-cart-title {
+    margin: var(--space-7) 0 var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    line-height: var(--leading-tight);
+  }
+  .l-cart {
+    display: grid;
+    gap: var(--space-6);
+    padding-block-end: var(--space-8);
+  }
+  .c-cart__lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--border-hairline);
+  }
+  .l-cart--empty {
+    justify-items: center;
+  }
+  .c-cart-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+  .c-cart-empty__art {
+    color: var(--color-accent);
+  }
+  @media (min-width: 64em) {
+    .l-cart:not(.l-cart--empty) {
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      align-items: start;
+    }
+    .l-cart__summary {
+      position: sticky;
+      top: var(--space-6);
+    }
+  }
+}
+/* END OF FILE */

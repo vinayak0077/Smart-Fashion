@@ -1,0 +1,53 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+/* track-order.css (PLAN_P5 021): layout of /track-order. Tokens only.
+   Classes used by track-order.html and track-order.js: .l-track-order (+ __title, __intro, __form, __fields, __message, __result). */
+@layer pages {
+  .l-track-order {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-inline-size: 36rem;
+    margin-inline: auto;
+    min-inline-size: 0;
+  }
+
+  .l-track-order__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+  }
+
+  .l-track-order__intro {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .l-track-order__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .l-track-order__message {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-error-soft);
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius-sm);
+    color: var(--color-error);
+    font-size: var(--text-sm);
+  }
+
+  .l-track-order__result {
+    padding-block-start: var(--space-5);
+    min-inline-size: 0;
+  }
+
+  .l-track-order__result:empty {
+    display: none;
+  }
+}
+
+/* END OF FILE */

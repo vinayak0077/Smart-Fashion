@@ -1,0 +1,125 @@
+/* @path: src/styles/components/invoice-print.css */
+/* Printable invoice (PLAN_P6 040). Tokens only. */
+.c-invoice {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 48rem;
+}
+
+.c-invoice__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.c-invoice__head {
+  display: grid;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.c-invoice__brand {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.c-invoice__title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.c-invoice__meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.c-invoice__meta dt {
+  color: var(--color-text-muted);
+}
+
+.c-invoice__meta dd {
+  margin: 0;
+}
+
+.c-invoice__subtitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.c-invoice__address {
+  margin: 0;
+}
+
+.c-invoice__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.c-invoice__table th,
+.c-invoice__table td {
+  padding: var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.c-invoice__table .is-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.c-invoice__item-name,
+.c-invoice__item-meta {
+  display: block;
+}
+
+.c-invoice__item-meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.c-invoice__totals {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  gap: var(--space-2) var(--space-6);
+  margin: 0 0 0 auto;
+  max-width: 20rem;
+}
+
+.c-invoice__totals dt,
+.c-invoice__totals dd {
+  margin: 0;
+}
+
+.c-invoice__totals dd {
+  text-align: right;
+}
+
+.c-invoice__totals .is-strong {
+  font-weight: 700;
+}
+
+.c-invoice__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+@media print {
+  .c-invoice__toolbar {
+    display: none;
+  }
+
+  .c-invoice {
+    max-width: none;
+  }
+}
+
+/* END OF FILE */

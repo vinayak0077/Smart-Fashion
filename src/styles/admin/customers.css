@@ -1,0 +1,11 @@
+/* @path: src/styles/admin/customers.css */
+/* Customers list and customer details (PLAN_P8-F 015). Reuses a-orders__* and a-timeline__*; only extras live here. Semantic tokens only. */
+
+.a-customers__alerts { color: var(--color-warning); }
+.a-customers__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-customers__addresses { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.a-customers__address { margin: 0; padding: var(--space-3); border: var(--border-hairline); }
+.a-customers__address-label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-weight: 600; }
+.a-customers__address-line { margin: 0; overflow-wrap: anywhere; }
+
+/* END OF FILE */

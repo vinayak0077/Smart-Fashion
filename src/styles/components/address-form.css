@@ -1,0 +1,103 @@
+/* address-form.css (PLAN_P5 009): checkout contact and address. Uses ONLY tokens. Prefix c-address-form. */
+.c-address-form {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.c-address-form__legend {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  margin-bottom: var(--space-4);
+  padding: 0;
+}
+.c-address-form__contact {
+  margin-bottom: var(--space-5);
+}
+.c-address-form__grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+.c-address-form__grid[hidden] {
+  display: none;
+}
+.c-address-form__wide {
+  grid-column: 1 / -1;
+}
+.c-address-form__grid {
+  align-items: start;
+}
+.c-address-form__note {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.c-address-form__pin-status {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.c-address-form__pin-status[hidden] {
+  display: none;
+}
+.c-address-form__pin-status[data-tone='error'] {
+  color: var(--color-error);
+}
+.c-address-form__pin-status[data-tone='success'] {
+  color: var(--color-success);
+}
+.c-address-form__saved {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.c-address-form__saved-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: var(--space-4);
+}
+.c-address-form__saved-item:has(input:checked) {
+  border-color: var(--color-accent);
+}
+.c-address-form__saved-item input {
+  margin-top: var(--space-1);
+  accent-color: var(--color-accent);
+}
+.c-address-form__saved-item label {
+  display: grid;
+  gap: var(--space-1);
+  cursor: pointer;
+}
+.c-address-form__saved-text,
+.c-address-form__saved-phone {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.c-address-form__save {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+.c-address-form__save[hidden] {
+  display: none;
+}
+.c-address-form__check {
+  accent-color: var(--color-accent);
+}
+@media (min-width: 640px) {
+  .c-address-form__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* END OF FILE */

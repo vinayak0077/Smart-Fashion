@@ -1,0 +1,38 @@
+/* @path: src/styles/pages/account-settings.css */
+/* account-settings.css (PLAN_P6 034): settings sections in the account. Tokens only. Prefix c-account-settings. */
+.c-account-settings__section {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: var(--border-hairline);
+}
+
+.c-account-settings__section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.c-account-settings__section h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.c-account-settings__section p {
+  margin: 0;
+}
+
+.c-account-settings__note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.c-account-settings__error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+/* END OF FILE */

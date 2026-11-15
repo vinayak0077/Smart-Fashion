@@ -9,5 +9,33 @@
 @import url('./reset.css') layer(reset);
 @import url('./base.css') layer(base);
 @import url('./layout.css') layer(layout);
+
 @import url('./components/shell.css') layer(components);
+@import url('./components/navbar.css') layer(components);
+@import url('./components/footer.css') layer(components);
+@import url('./components/drawer.css') layer(components);
+@import url('./components/modal.css') layer(components);
+@import url('./components/toast.css') layer(components);
+@import url('./components/product-card.css') layer(components);
+@import url('./components/basics.css') layer(components);
+@import url('./components/hero.css') layer(components);
+@import url('./components/editorial-feed.css') layer(components);
+@import url('./components/announcement-bar.css') layer(components);
+/* Phase 3 components (PLAN_P3 033) */
+@import url('./components/listing-toolbar.css') layer(components);
+@import url('./components/filter-panel.css') layer(components);
+@import url('./components/quick-add.css') layer(components);
+@import url('./components/lightbox.css') layer(components);
+@import url('./components/buy-box.css') layer(components);
+@import url('./components/faq-accordion.css') layer(components);
+@import url('./components/reviews-section.css') layer(components);
+
+@import url('./pages/home.css') layer(pages);
+/* Phase 3 pages (PLAN_P3 033) */
+@import url('./pages/listing.css') layer(pages);
+@import url('./pages/product.css') layer(pages);
+@import url('./pages/articles.css') layer(pages);
+@import url('./pages/not-found.css') layer(pages);
+@import url('./pages/components-test.css') layer(pages);
 @import url('./utilities.css') layer(utilities);
+/* END OF FILE */

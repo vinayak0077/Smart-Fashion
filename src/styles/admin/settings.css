@@ -1,0 +1,20 @@
+/* @path: src/styles/admin/settings.css */
+/* Settings page (PLAN_P8_settings 013). Reuses a-orders__* for blocks, toolbar, messages and badges; only extras live here. Semantic tokens only. */
+
+.a-settings__form { display: grid; gap: var(--space-4); }
+.a-settings__check { display: flex; align-items: flex-start; gap: var(--space-2); }
+.a-settings__check-text { display: grid; gap: var(--space-1); }
+.a-settings__hint { margin: 0; color: var(--color-text-muted, inherit); }
+.a-settings__error { color: var(--color-warning); }
+.a-settings__facts { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.a-settings__fact { display: grid; gap: var(--space-1); padding: var(--space-3); border: var(--border-hairline); }
+.a-settings__fact-value { font-weight: 600; }
+.a-settings__integrations { display: grid; gap: var(--space-2); }
+.a-settings__integration { padding: var(--space-3); border: var(--border-hairline); }
+.a-settings__integration summary { cursor: pointer; font-weight: 600; }
+.a-settings__integration-body { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); overflow-wrap: anywhere; }
+.a-settings__names { margin: 0; padding-inline-start: var(--space-4); }
+.a-settings__note { margin: 0; padding: var(--space-3); border: var(--border-hairline); border-inline-start: var(--space-1) solid var(--color-accent); }
+.a-settings__saved { color: var(--color-text-muted, inherit); }
+
+/* END OF FILE */

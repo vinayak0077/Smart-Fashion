@@ -3,30 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Search - Smart Fashion (placeholder)</title>
+    <title>Search - Smart Fashion</title>
     <meta
       name="description"
-      content="Placeholder for the Search page. The real page is built in Phase 3."
+      content="Search the Smart Fashion range."
     />
-    <!-- PLACEHOLDER (Phase 0): replace this whole file in Phase 3. Remove "noindex" and set a real
-         title, description and canonical when the real page is built. -->
+    <!-- Phase 3: real search page. "noindex" stays until launch (Phase 9, DECISIONS_LOG P3-03). -->
     <meta name="robots" content="noindex, nofollow" />
     <link rel="canonical" href="%SITE_URL%/search" />
     <meta name="theme-color" content="%THEME_COLOR%" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Smart Fashion" />
-    <meta property="og:title" content="Search - Smart Fashion (placeholder)" />
+    <meta property="og:title" content="Search - Smart Fashion" />
     <meta
       property="og:description"
-      content="Placeholder for the Search page. The real page is built in Phase 3."
+      content="Search the Smart Fashion range."
     />
     <meta property="og:url" content="%SITE_URL%/search" />
     <meta property="og:image" content="%SITE_URL%/brand/og-default.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Search - Smart Fashion (placeholder)" />
+    <meta name="twitter:title" content="Search - Smart Fashion" />
     <meta
       name="twitter:description"
-      content="Placeholder for the Search page. The real page is built in Phase 3."
+      content="Search the Smart Fashion range."
     />
     <meta name="twitter:image" content="%SITE_URL%/brand/og-default.jpg" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -45,12 +44,25 @@
       crossorigin
     />
     <link rel="stylesheet" href="/src/styles/main.css" />
-    <script type="module" src="/src/pages/placeholder.js"></script>
+    <script type="module" src="/src/pages/search.js"></script>
   </head>
-  <body data-page="search" data-phase="3" data-label="Search">
+  <body data-page="search">
     <a class="c-skip-link" href="#main">Skip to content</a>
     <header id="site-header" class="l-header" data-mount="navbar"></header>
-    <main id="main" class="l-main l-container" tabindex="-1"></main>
+    <main id="main" class="l-main l-container" tabindex="-1">
+      <header class="c-listing-head">
+        <h1 class="c-listing-head__title">Search</h1>
+        <p id="search-echo" class="c-listing-head__lead" aria-live="polite"></p>
+        <form id="search-form" class="c-search-form" role="search">
+          <label class="u-visually-hidden" for="search-input">Search products</label>
+          <input id="search-input" class="c-search-form__input" type="search" name="q" maxlength="100" autocomplete="off" placeholder="Search products" />
+          <button class="c-button c-button--primary" type="submit">Search</button>
+        </form>
+      </header>
+      <div class="l-listing l-listing--single">
+        <section id="listing-root" class="l-listing__main" aria-label="Search results"></section>
+      </div>
+    </main>
     <footer id="site-footer" class="l-footer" data-mount="footer"></footer>
     <div id="sf-live-polite" class="u-visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <noscript
@@ -60,3 +72,4 @@
     >
   </body>
 </html>
+<!-- END OF FILE -->

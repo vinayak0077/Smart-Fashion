@@ -1,0 +1,47 @@
+/* account-order.css (PLAN_P6 028): the actions area of the account order page. Spacing tokens only. */
+.c-account-order__actions {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+}
+
+.c-account-order__panel,
+.c-account-order__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.c-account-order__field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.c-account-order__textarea {
+  width: 100%;
+  max-width: 40rem;
+  font: inherit;
+  padding: var(--space-2);
+}
+
+.c-account-order__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.c-account-order__error:empty {
+  display: none;
+}
+
+.c-account-order__flash {
+  margin-block: var(--space-4);
+  font-weight: 600;
+}
+
+@media print {
+  .c-account-order__actions {
+    display: none;
+  }
+}
+
+/* END OF FILE */

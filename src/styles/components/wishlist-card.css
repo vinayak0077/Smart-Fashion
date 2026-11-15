@@ -1,0 +1,34 @@
+/* wishlist-card.css (PLAN_P4 020): a saved product with its buttons. Tokens only. */
+@layer components {
+  .c-wishlist-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    list-style: none;
+  }
+  .c-wishlist-card__actions {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .c-wishlist-card--gone {
+    padding: var(--space-4);
+    border: var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+  }
+  .c-wishlist-card__gone {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .c-wishlist-card__gone-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+  }
+  .c-wishlist-card__gone-text {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+}
+/* END OF FILE */

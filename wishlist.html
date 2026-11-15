@@ -3,54 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Wishlist - Smart Fashion (placeholder)</title>
-    <meta
-      name="description"
-      content="Placeholder for the Wishlist page. The real page is built in Phase 4."
-    />
-    <!-- PLACEHOLDER (Phase 0): replace this whole file in Phase 4. Remove "noindex" and set a real
-         title, description and canonical when the real page is built. -->
+    <title>Your wishlist - Smart Fashion</title>
+    <meta name="description" content="The products you saved at Smart Fashion." />
+    <!-- A wishlist is private to each visitor, so it stays out of search results for good. -->
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="canonical" href="%SITE_URL%/wishlist" />
     <meta name="theme-color" content="%THEME_COLOR%" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Smart Fashion" />
-    <meta property="og:title" content="Wishlist - Smart Fashion (placeholder)" />
-    <meta
-      property="og:description"
-      content="Placeholder for the Wishlist page. The real page is built in Phase 4."
-    />
-    <meta property="og:url" content="%SITE_URL%/wishlist" />
-    <meta property="og:image" content="%SITE_URL%/brand/og-default.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Wishlist - Smart Fashion (placeholder)" />
-    <meta
-      name="twitter:description"
-      content="Placeholder for the Wishlist page. The real page is built in Phase 4."
-    />
-    <meta name="twitter:image" content="%SITE_URL%/brand/og-default.jpg" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link
-      rel="preload"
-      href="/fonts/inter-latin-400-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/cormorant-garamond-latin-500-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles/main.css" />
-    <script type="module" src="/src/pages/placeholder.js"></script>
+    <script type="module" src="/src/pages/wishlist.js"></script>
   </head>
-  <body data-page="wishlist" data-phase="4" data-label="Wishlist">
+  <body data-page="wishlist">
     <a class="c-skip-link" href="#main">Skip to content</a>
     <header id="site-header" class="l-header" data-mount="navbar"></header>
-    <main id="main" class="l-main l-container" tabindex="-1"></main>
+    <main id="main" class="l-main l-container" tabindex="-1">
+      <h1 class="c-wishlist-title">Your wishlist</h1>
+      <div id="wishlist-root" class="l-wishlist"></div>
+    </main>
     <footer id="site-footer" class="l-footer" data-mount="footer"></footer>
     <div id="sf-live-polite" class="u-visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <noscript
@@ -60,3 +30,4 @@
     >
   </body>
 </html>
+<!-- END OF FILE -->

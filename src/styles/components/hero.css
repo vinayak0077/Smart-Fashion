@@ -1,0 +1,147 @@
+/* Hero (PART 5.1 additions). Mobile-first; text placement changes per breakpoint, it is not just scaled.
+   Breakpoints: md 768px, lg 1024px. Colors come from tokens only. */
+@layer components {
+  .c-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    background: var(--palette-ink);
+    color: var(--color-hero-text);
+  }
+
+  .c-hero__media,
+  .c-hero__picture,
+  .c-hero__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .c-hero__image {
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  /* One flat scrim at the token strength keeps white text legible on any photograph. */
+  .c-hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--color-hero-scrim);
+    pointer-events: none;
+  }
+
+  .c-hero__content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    max-width: var(--container-max);
+    width: 100%;
+    margin-inline: auto;
+    padding: var(--space-9) var(--container-pad) var(--space-8);
+    text-align: center;
+  }
+
+  .c-hero__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-hero);
+    line-height: var(--leading-tight);
+    color: var(--color-hero-text);
+    text-wrap: balance;
+  }
+
+  .c-hero__sub {
+    margin: 0;
+    max-width: 36ch;
+    font-size: var(--text-lg);
+    line-height: var(--leading-body);
+    color: var(--color-hero-text);
+  }
+
+  .c-hero__cta {
+    display: inline-block;
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid var(--color-hero-text);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-hero-text);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .c-hero__cta:hover {
+    background: var(--color-hero-text);
+    color: var(--palette-ink);
+  }
+
+  .c-hero__cta:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Development placeholder (never shipped: the build check requires the real images). */
+  .c-hero--placeholder .c-hero__media {
+    display: grid;
+    place-items: start center;
+    padding: var(--space-9) var(--container-pad) 0;
+    background: var(--palette-stone-400);
+  }
+
+  .c-hero__placeholder-note {
+    margin: 0;
+    max-width: 48ch;
+    font-size: var(--text-sm);
+    text-align: center;
+    color: var(--palette-ink);
+  }
+
+  /* Tablet: keep the subject centered, move the text block to the lower left. */
+  @media (min-width: 768px) {
+    .c-hero__content {
+      justify-items: start;
+      padding-bottom: var(--space-9);
+      text-align: left;
+    }
+
+    .c-hero__image {
+      object-position: 50% 25%;
+    }
+  }
+
+  /* Desktop: wide crop, text low on the left so the mannequin in the middle stays clear. */
+  @media (min-width: 1024px) {
+    .c-hero__content {
+      padding-bottom: var(--space-10);
+    }
+
+    .c-hero__title {
+      max-width: 9ch;
+    }
+
+    .c-hero__image {
+      object-position: 50% 20%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-hero__cta {
+      transition: none;
+    }
+  }
+}
+
+/* END OF FILE */

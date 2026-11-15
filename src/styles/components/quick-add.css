@@ -1,0 +1,121 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+@layer components {
+  .c-quick-add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .c-quick-add__price {
+    font-size: var(--text-lg);
+  }
+
+  .c-quick-add__group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .c-quick-add__legend {
+    padding: 0;
+    margin-block-end: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .c-quick-add__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .c-quick-add__choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-hairline);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  /* The real radio button covers its label (keyboard and screen readers); the label draws the state. */
+  .c-quick-add__input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .c-quick-add__choice:has(:checked) {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .c-quick-add__choice:has(:focus-visible) {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .c-quick-add__choice.is-unavailable {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  .c-quick-add__choice.is-unavailable .c-quick-add__input {
+    cursor: not-allowed;
+  }
+
+  .c-quick-add__swatch {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    background: var(--swatch, var(--color-surface-alt));
+    border: var(--border-hairline);
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .c-quick-add__message {
+    margin: 0;
+    color: var(--color-error);
+    font-size: var(--text-sm);
+  }
+
+  .c-quick-add__message[hidden] {
+    display: none;
+  }
+
+  .c-quick-add__status {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .c-quick-add__details {
+    align-self: flex-start;
+    font-size: var(--text-sm);
+  }
+
+  .c-quick-add__trigger {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+  }
+}
+
+/* END OF FILE */

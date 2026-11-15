@@ -1,0 +1,236 @@
+/* @path: src/styles/admin/inventory.css */
+/* Inventory page (PLAN_P8-C 014). Tokens only: palette and space tokens, rem sizes, no raw colours or pixel sizes. */
+
+.a-inv__lead {
+  margin: 0 0 var(--space-3, 1rem);
+  color: var(--palette-stone-600);
+  max-width: 48rem;
+}
+
+.a-inv__status {
+  margin: var(--space-2, 0.5rem) 0;
+  color: var(--palette-stone-600);
+}
+
+/* ---------- summary cards ---------- */
+.a-inv__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3, 1rem);
+  margin-bottom: var(--space-3, 1rem);
+}
+
+.a-inv__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3, 1rem);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--palette-white);
+}
+
+.a-inv__card-label {
+  color: var(--palette-stone-600);
+  font-size: 0.875rem;
+}
+
+.a-inv__card-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--palette-ink);
+}
+
+/* ---------- toolbar and table cells ---------- */
+.a-inv__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+  margin-bottom: var(--space-3, 1rem);
+}
+
+.a-inv__name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.a-inv__sub {
+  display: block;
+  color: var(--palette-stone-600);
+  font-size: 0.8125rem;
+}
+
+.a-inv__sku {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.a-inv__num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.a-inv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* ---------- status badges (colour and words: never colour alone) ---------- */
+.a-inv__badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2, 0.5rem);
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.a-inv__badge--ok {
+  background: var(--palette-green-100);
+  color: var(--palette-green-700);
+}
+
+.a-inv__badge--low {
+  background: var(--palette-amber-100);
+  color: var(--palette-amber-800);
+}
+
+.a-inv__badge--out {
+  background: var(--palette-red-100);
+  color: var(--palette-red-600);
+}
+
+/* ---------- drawers ---------- */
+.a-inv__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 1rem);
+}
+
+.a-inv__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3, 1rem);
+  margin: 0;
+  padding: var(--space-3, 1rem);
+  border-radius: 0.5rem;
+  background: var(--palette-stone-100);
+}
+
+.a-inv__facts dt {
+  color: var(--palette-stone-600);
+}
+
+.a-inv__facts dd {
+  margin: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.a-inv__preview {
+  margin: 0;
+  min-height: 1.5rem;
+  font-weight: 600;
+}
+
+.a-inv__message {
+  margin: 0;
+  padding: var(--space-2, 0.5rem) var(--space-3, 1rem);
+  border-radius: 0.5rem;
+  background: var(--palette-red-100);
+  color: var(--palette-red-600);
+}
+
+.a-inv__section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2, 0.5rem);
+  padding-top: var(--space-3, 1rem);
+  border-top: 1px solid var(--color-border);
+}
+
+.a-inv__heading {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+/* ---------- history list ---------- */
+.a-inv__hist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.a-inv__hist-item {
+  display: flex;
+  gap: var(--space-3, 1rem);
+  padding: var(--space-2, 0.5rem) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.a-inv__delta {
+  min-width: 3.5rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.a-inv__delta--up {
+  color: var(--palette-green-700);
+}
+
+.a-inv__delta--down {
+  color: var(--palette-red-600);
+}
+
+.a-inv__hist-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.a-inv__hist-reason {
+  font-weight: 600;
+}
+
+/* ---------- products that run out often ---------- */
+.a-inv__panel {
+  margin-top: var(--space-4, 1.5rem);
+  padding: var(--space-3, 1rem);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--palette-white);
+}
+
+.a-inv__scroll {
+  overflow-x: auto;
+}
+
+.a-inv__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.a-inv__table th,
+.a-inv__table td {
+  padding: var(--space-2, 0.5rem) var(--space-3, 1rem);
+  text-align: start;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.a-inv__table th {
+  color: var(--palette-stone-600);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (max-width: 40em) {
+  .a-inv__facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* END OF FILE */

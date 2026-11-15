@@ -1,0 +1,100 @@
+/* not-found.css (PLAN_P3 039, added): the 404 page. Tokens only, no raw colours or pixel sizes. */
+.c-notfound {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-block: var(--space-8);
+  text-align: center;
+}
+
+.c-notfound__code {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  line-height: 1;
+  color: var(--color-border-strong);
+}
+
+.c-notfound__title {
+  margin: var(--space-3) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+}
+
+.c-notfound__text {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.c-notfound__search {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.c-notfound__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.c-notfound__input:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.c-notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-7);
+}
+
+.c-notfound__subtitle {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.c-notfound__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-notfound__link {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.c-notfound__link:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-hover);
+}
+
+.c-notfound__link:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 30em) {
+  .c-notfound__search {
+    flex-direction: column;
+  }
+}
+
+/* END OF FILE */

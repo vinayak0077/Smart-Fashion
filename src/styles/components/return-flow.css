@@ -1,0 +1,76 @@
+/* @path: src/styles/components/return-flow.css */
+/* return-flow.css (PLAN_P6 029): 4-step return request. Tokens only. */
+.c-return-flow {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.c-return-flow__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.c-return-flow__step.is-current {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.c-return-flow__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.c-return-flow__title:focus-visible {
+  outline: medium solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+}
+
+.c-return-flow__body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.c-return-flow__body p,
+.c-return-flow__summary {
+  margin: 0;
+}
+
+.c-return-flow__summary,
+.c-return-flow__files {
+  padding-left: var(--space-5);
+}
+
+.c-return-flow__label {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.c-return-flow__file {
+  max-width: 100%;
+}
+
+.c-return-flow__error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+.c-return-flow__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* END OF FILE */

@@ -1,0 +1,24 @@
+/* @path: src/styles/admin/shipping.css */
+/* Shipping page (PLAN_P8_shipping 016). Reuses a-orders__* for toolbar, badges, panels and messages; only extras live here. Semantic tokens only. */
+
+.a-shipping__drawer { display: grid; gap: var(--space-4); }
+.a-shipping__form { display: grid; gap: var(--space-3); }
+.a-shipping__pair { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: end; }
+.a-shipping__list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.a-shipping__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border: var(--border-hairline); }
+.a-shipping__item-main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.a-shipping__sub { color: var(--color-text-muted, inherit); overflow-wrap: anywhere; }
+.a-shipping__row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.a-shipping__check { display: flex; align-items: flex-start; gap: var(--space-2); }
+.a-shipping__check-text { display: grid; gap: var(--space-1); }
+.a-shipping__check-hint { margin: 0; color: var(--color-text-muted, inherit); }
+.a-shipping__note { margin: 0; padding: var(--space-3); border: var(--border-hairline); border-inline-start: var(--space-1) solid var(--color-accent); overflow-wrap: anywhere; }
+.a-shipping__label { font-weight: 600; }
+.a-shipping__textarea { width: 100%; box-sizing: border-box; padding: var(--space-3); font-family: inherit; border: var(--border-hairline); background: inherit; color: inherit; resize: vertical; }
+.a-shipping__preview { display: grid; gap: var(--space-2); }
+.a-shipping__errors { margin: 0; padding-inline-start: var(--space-4); color: var(--color-warning); }
+.a-shipping__apply { display: flex; align-items: end; }
+.a-shipping__pins { display: grid; gap: var(--space-3); }
+.a-shipping__table { overflow-x: auto; }
+
+/* END OF FILE */

@@ -1,0 +1,136 @@
+/* @path: src/styles/admin/notifications.css */
+/* Notifications bell and panel in the admin top bar (PLAN_P7 043). Tokens only. */
+.a-bell {
+  position: relative;
+}
+
+.a-bell__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.a-bell__badge {
+  display: inline-block;
+  min-width: var(--space-5);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  text-align: center;
+}
+
+.a-bell__panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: var(--z-menu);
+  inline-size: min(26rem, 92vw);
+  max-block-size: 70vh;
+  overflow-y: auto;
+  margin-block-start: var(--space-2);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.a-bell__panel[hidden] {
+  display: none;
+}
+
+.a-bell__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-hairline);
+}
+
+.a-bell__heading {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.a-bell__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.a-bell__item {
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-hairline);
+  border-inline-start: var(--space-1) solid transparent;
+}
+
+.a-bell__item.is-unread {
+  background: var(--color-surface-alt);
+}
+
+.a-bell__item--warning {
+  border-inline-start-color: var(--color-warning);
+}
+
+.a-bell__item--critical {
+  border-inline-start-color: var(--color-error);
+}
+
+.a-bell__line,
+.a-bell__text,
+.a-bell__meta {
+  margin: 0;
+}
+
+.a-bell__title {
+  font-weight: 600;
+}
+
+.a-bell__text {
+  margin-block-start: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.a-bell__meta {
+  margin-block-start: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.a-bell__actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-block-start: var(--space-2);
+}
+
+.a-bell__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.a-bell__link[hidden] {
+  display: none;
+}
+
+.a-bell__link:disabled {
+  color: var(--color-disabled);
+  cursor: not-allowed;
+}
+
+.a-bell__note {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* END OF FILE */

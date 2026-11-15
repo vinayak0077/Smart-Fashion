@@ -1,0 +1,218 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+/* checkout.css (PLAN_P5 013): layout of /checkout. Tokens only.
+   Class names the page script (014) must use:
+   .c-checkout-title                      page heading
+   .l-checkout                            root grid; add .l-checkout--empty for a single centred column
+   .l-checkout__main / .l-checkout__summary
+   .l-checkout__section (+ __heading, __step, __body)
+   .l-checkout__row                       two fields side by side from tablet width
+   .l-checkout__notice (+ --error, --warning, --info)   messages; give role="alert" for errors
+   .l-checkout__guest                     "Have an account? Log in" line
+   .l-checkout__terms                     terms checkbox row
+   .l-checkout__actions                   Place order area
+   .l-checkout__secure                    small "secure payment" note
+   .l-checkout__buynow                    "You are buying one item" note */
+@layer pages {
+  .c-checkout-title {
+    margin: 0 0 var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+  }
+
+  .l-checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .l-checkout--empty {
+    max-inline-size: 36rem;
+    margin-inline: auto;
+  }
+
+  /* On a phone the summary (with the always-visible total) comes first. */
+  .l-checkout__summary {
+    order: -1;
+    min-inline-size: 0;
+  }
+
+  .l-checkout__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-inline-size: 0;
+  }
+
+  .l-checkout__section {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .l-checkout__section + .l-checkout__section {
+    padding-block-start: var(--space-6);
+    border-block-start: var(--border-hairline);
+  }
+
+  .l-checkout__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+  }
+
+  .l-checkout__step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    background: var(--color-text);
+    border-radius: var(--radius-pill);
+    color: var(--color-surface);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+  }
+
+  .l-checkout__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .l-checkout__row {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .l-checkout__guest {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .l-checkout__guest a {
+    color: var(--color-accent);
+  }
+
+  .l-checkout__buynow {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+  }
+
+  /* ---- messages ---- */
+  .l-checkout__notice {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+  }
+
+  .l-checkout__notice--error {
+    background: var(--color-error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
+
+  .l-checkout__notice--warning {
+    background: var(--color-warning-soft);
+    border-color: var(--color-warning);
+  }
+
+  .l-checkout__notice--info {
+    background: var(--color-accent-soft);
+    border-color: var(--color-border-strong);
+  }
+
+  /* ---- terms and Place order ---- */
+  .l-checkout__terms {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .l-checkout__terms input[type='checkbox'] {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0.125rem 0 0;
+    accent-color: var(--color-accent);
+  }
+
+  .l-checkout__terms a {
+    color: var(--color-accent);
+  }
+
+  .l-checkout__terms-error {
+    margin: var(--space-1) 0 0;
+    color: var(--color-error);
+    font-size: var(--text-sm);
+  }
+
+  .l-checkout__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .l-checkout__actions .c-button {
+    inline-size: 100%;
+  }
+
+  .l-checkout__secure {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    text-align: center;
+  }
+
+  /* ---- tablet and up ---- */
+  @media (min-width: 768px) {
+    .l-checkout__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---- desktop: form on the left, summary on the right and sticky ---- */
+  @media (min-width: 1024px) {
+    .l-checkout:not(.l-checkout--empty) {
+      grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+      gap: var(--space-8);
+    }
+
+    .l-checkout__summary {
+      order: 0;
+      position: sticky;
+      inset-block-start: var(--space-8);
+    }
+
+    .l-checkout__actions .c-button {
+      inline-size: auto;
+      align-self: flex-start;
+      min-inline-size: 16rem;
+    }
+
+    .l-checkout__secure {
+      text-align: start;
+    }
+  }
+}
+
+/* END OF FILE */

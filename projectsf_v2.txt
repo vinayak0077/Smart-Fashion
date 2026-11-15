@@ -1,0 +1,2575 @@
+################################################################################
+#  SMART FASHION  -  PROJECT BRIEF v2
+#  Men's fashion e-commerce  |  HTML + CSS + vanilla JS (ES modules)  |  Supabase
+#  Restructured, audited and integrated version of projectsf.txt
+################################################################################
+
+CONTENTS
+  PART 0  How to read and use this file
+  PART 1  Decisions sheet (edit the DEFAULT lines to change a decision)
+  PART 2  Design tokens and color palette (edit here to re-theme the site)
+  PART 3  Shared foundation (tooling, routes, state machines, pricing, security, HTML/CSS/JS rules)
+  PART 4  Build phases (one prompt per phase, with acceptance checks)
+  PART 5  Page specifications (your original specs, corrected, plus new pages)
+  PART 6  Base backend master prompt (your original, corrected)
+  PART 7  Admin panel specification (your original, corrected)
+  PART 8  Cut / deferred list
+  PART 9  Change log (what was added, removed, modified, and why)
+
+
+================================================================================
+PART 0  -  HOW TO READ AND USE THIS FILE
+================================================================================
+
+0.1 PURPOSE
+This file is the single source of truth for building Smart Fashion with an AI
+coding assistant. It replaces the earlier projectsf.txt, which mixed page
+prompts, a master backend prompt and an admin prompt that contradicted each
+other in places.
+
+0.2 PRECEDENCE (when two instructions disagree, the higher number in this list loses)
+  1. PART 1  Decisions sheet
+  2. PART 2  Design tokens and palette
+  3. PART 3  Shared foundation
+  4. PART 6  Base backend master prompt
+  5. PART 7  Admin panel specification
+  6. PART 5  Page specifications
+  7. PART 8  Cut / deferred list (anything listed there is NOT built in v1)
+Any older wording such as "use sample data", "localStorage for now",
+"if a backend exists, otherwise backend-ready", "if reservations are
+implemented" or "if scheduling is implemented" is overridden by PART 1.
+
+0.3 HOW TO USE IT WITH AN AI ASSISTANT
+Do NOT paste this whole file and ask for everything at once. No single AI
+session can produce 150+ correct, integrated files in one pass.
+For each phase in PART 4:
+  a. Paste PART 0, PART 1, PART 2, PART 3.
+  b. Paste that phase's prompt from PART 4.
+  c. Paste the page/admin/master sections the phase prompt lists.
+  d. Make sure the repo contains ARCHITECTURE.md, CONTRACTS.md and
+     DECISIONS_LOG.md (Phase 0 creates them). Tell the assistant to read them first.
+  e. Do not start the next phase until the current phase's acceptance checks pass.
+
+0.4 GLOBAL RULES FOR THE AI ASSISTANT (apply in every phase)
+  - Inspect the existing project first. If no project workspace is available
+    (plain chat), say so and work from the Phase 0 scaffold instead of pretending
+    to inspect files that do not exist.
+  - Preserve working code. Do not create duplicate systems.
+  - Never simulate a successful login, payment, order, email, refund or database
+    write. If configuration is missing, show a clear "setup required" state.
+  - Never expose secrets. Only values prefixed VITE_ are public. The Supabase
+    service-role key, Razorpay key secret, webhook secrets and email API keys
+    exist only as server-side (Edge Function) secrets.
+  - Never trust client-side prices, totals, discounts, stock, roles or payment status.
+  - Provide complete files with exact paths. No "same as above", no "omitted for brevity".
+  - Do not claim a test passed unless it was actually run. Separate "verified"
+    from "needs credentials to verify".
+  - If something is ambiguous, choose the safest reasonable option, write it to
+    DECISIONS_LOG.md, and continue. Ask at most one question per phase, and only
+    if blocked.
+  - Supabase SDK imports are allowed ONLY in src/adapters/backend/ and src/adapters/storage/
+    (enforced by an ESLint no-restricted-imports rule).
+
+0.5 THINGS YOU (THE OWNER) MUST SUPPLY
+  Accounts / credentials (placeholders only in the repo, real values in hosting/secret managers):
+  - Supabase project URL and anon key (public); service-role key (server secret only)
+  - Google OAuth client ID and secret (for Google sign-in)
+  - Razorpay key ID (public), key secret and webhook secret (server secrets)
+  - CAPTCHA keys (Cloudflare Turnstile or hCaptcha): site key (public), secret key (server)
+  - Email/SMTP provider credentials (server secrets)
+  - Optional: error-monitoring DSN
+  - Your domain name
+  Brand assets (the AI cannot invent these):
+  - Logo (SVG), favicon set, social-share image (1200x630)
+  - Hero photograph: mannequin in blue jeans and a coordinated shirt, editorial lighting
+    (commission, license, or generate and review it yourself)
+  - Product photography and editorial article images
+  - Font files (or confirm the default fonts in PART 2)
+  Business information:
+  - Legal seller name, address, GSTIN, support email/phone, grievance contact,
+    return window, shipping charges, serviceable PIN codes
+  - Final text for policy pages (the seeded text is a TEMPLATE and needs review
+    by a qualified person; this brief is not legal or tax advice)
+
+0.6 TAGS USED IN THIS FILE
+  [DEFAULT]   a decision you may edit
+  [NEW]       added in v2
+  [CHANGED]   original requirement modified in v2
+  [CUT]       original requirement removed or deferred in v2
+
+
+================================================================================
+PART 1  -  DECISIONS SHEET
+================================================================================
+Edit the DEFAULT line of any decision. The AI must treat the final text as law.
+
+D01  BUILD TOOLING
+  DEFAULT: Vite in multi-page mode. Vanilla JS (ES modules), no UI framework.
+  Node LTS. npm scripts: dev, build, preview, lint, test, test:e2e, check:contrast.
+  Vite's input list is generated by globbing every *.html file (storefront and admin).
+  Public env vars use the VITE_ prefix and are read ONLY by src/config/.
+  Why: browsers cannot read .env files or resolve bare npm imports without a build step.
+
+D02  ALLOWED DEPENDENCIES (everything else needs a written justification in DECISIONS_LOG.md)
+  DEFAULT: @supabase/supabase-js (adapter only), DOMPurify (HTML sanitizing),
+  a Markdown parser (e.g. marked) for article/page bodies, Chart.js (admin charts only),
+  Vite, ESLint, Prettier, Vitest, Playwright.
+
+D03  URL SCHEME
+  DEFAULT: clean URLs (see PART 3.2). One HTML template per page type; the slug/ID is
+  read from the path. A single file routes.config.js generates both the Netlify
+  _redirects file and the Vite dev-server rewrites so they can never disagree.
+  All asset and module paths are absolute (start with "/").
+
+D04  PRODUCT MODEL
+  DEFAULT: product (the style) -> colors (each with its own images and swatch) ->
+  size variants (SKU rows holding size, color, SKU, stock, optional price override).
+  Colors are variants of ONE product, never separate products. The selected color
+  lives in the URL as ?color=<slug> and changes the gallery, available sizes and stock
+  without a full reload. Cart stores variant_id + quantity. Wishlist stores
+  product_id + optional color/variant.
+
+D05  MONEY AND TIME
+  DEFAULT: all money stored as integer minor units (paise), currency INR, in bigint columns.
+  One Money helper for formatting (Intl.NumberFormat, en-IN). Timestamps stored in UTC,
+  displayed in Asia/Kolkata. Razorpay amounts are also in paise.
+
+D06  REGION AND SHIPPING SCOPE
+  DEFAULT: India only in v1. Country field fixed to India. Indian state list, 6-digit PIN
+  validation, serviceable-PIN table, shipping zones and rates configured in admin.
+
+D07  TAX
+  DEFAULT: displayed prices are tax-inclusive. GST rate is configurable per tax class
+  (apparel is often priced into different slabs; confirm current rates and your
+  registration status with an accountant). Orders snapshot the tax breakdown
+  (CGST+SGST for same-state, IGST for different-state). A printable invoice is generated
+  from the order snapshot with a sequential invoice number.
+
+D08  PAYMENTS
+  DEFAULT: two customer choices: "Pay online" (Razorpay hosted checkout, which itself
+  shows UPI, cards, net banking, wallets) and "Cash on Delivery" (when enabled in admin).
+  No custom per-method payment UIs. Verified webhook is the source of truth for payment
+  status. Refunds go through the Razorpay refund API from an Edge Function.
+
+D09  PRICING PRECEDENCE AND PROMOTIONS
+  DEFAULT: effective product price (base, or sale price within its date window) ->
+  one coupon at a time (coupons may exclude already-discounted items via a flag) ->
+  shipping (including free-shipping threshold) -> COD charge -> tax extraction.
+  There are NO automatic buy-X-get-Y promotions in v1. "Promotional offers" means
+  coupons, sale prices and the free-shipping threshold.
+  All of it is computed by ONE Postgres function, quote_cart (PART 3.4).
+
+D10  STOCK RESERVATION
+  DEFAULT: stock is reserved when an order is created (status pending_payment), for
+  30 minutes (configurable). Released by a pg_cron job every 5 minutes plus a lazy
+  release check at checkout time. COD orders convert the reservation to sold on
+  confirmation. If a payment webhook arrives after a reservation expired, the server
+  tries to re-reserve; if that fails, the order is flagged requires_attention and an
+  admin notification is raised (admin decides: fulfill later or refund).
+
+D11  GUESTS, MERGES AND BUY NOW
+  DEFAULT:
+  - Guest cart and guest wishlist live in localStorage (cart: variant_id + quantity only,
+    never prices). On login they merge into the account: quantities summed and capped at
+    stock, duplicates prevented, server prices always win.
+  - Guest checkout is allowed. A guest sees their order via a signed access token in the
+    confirmation URL, or via order number + email lookup (rate-limited, CAPTCHA).
+  - "Buy Now" starts a single-item checkout session (/checkout?buy_now=<variant_id>:<qty>)
+    and does not modify the cart.
+  - Logging out clears the local cart/wishlist copy of that user.
+
+D12  AUTHENTICATION
+  DEFAULT: Supabase Auth with email confirmation ON, Google OAuth, password reset,
+  custom SMTP (the default Supabase mailer is for testing only; verify its limits),
+  CAPTCHA on signup, login, contact form and guest order lookup. "Remember me" is
+  implemented with a custom auth storage adapter (localStorage when ticked,
+  sessionStorage when not). TOTP multi-factor authentication is mandatory for every
+  staff/admin account.
+
+D13  ROLES AND PERMISSIONS
+  DEFAULT: six fixed roles (Owner, Product Manager, Order Manager, Support Agent,
+  Content Manager, Analyst) mapped to a permission matrix stored in tables and checked by
+  a database function has_permission(permission). Roles live in a separate table, never in
+  the customer profile. The first Owner is provisioned once by a documented SQL script run
+  by the project owner. A dynamic role editor is deferred.
+
+D14  CONTENT FORMAT AND EDITOR
+  DEFAULT: article and policy-page bodies are stored as Markdown, rendered through the
+  Markdown parser then DOMPurify with a strict allowlist. The admin editor is a Markdown
+  textarea with live preview (no WYSIWYG dependency in v1). No user-supplied HTML or
+  JavaScript is ever published.
+
+D15  TAXONOMY AND MERCHANDISING (single source of truth)
+  DEFAULT: categories (maximum two levels) + collections (curated, many-to-many).
+  Tags and "product type" are removed. Product-level "featured / trending / new arrival"
+  flags are removed. Instead:
+  - Featured and Trending are manual collections.
+  - New Arrivals is an automatic collection (created within N days, configurable).
+  - Sale is an automatic collection (an active sale price exists).
+  - Homepage sections reference collections, products and articles.
+  - Bestsellers are computed from paid order items (no manual flag).
+
+D16  REVIEWS
+  DEFAULT: only verified purchasers (a delivered order item exists) may review, one review
+  per product per customer, moderation states pending / approved / hidden / rejected.
+  Public ratings are computed from approved reviews and cached on the product by trigger.
+  Editing a review sends it back to pending. Photo reviews are deferred.
+
+D17  RETURNS AND REFUNDS
+  DEFAULT: v1 supports cancellation, return and refund. Exchanges are deferred (handled
+  manually through support). Return window is a setting (default 7 days after delivery;
+  confirm your policy). A customer may cancel instantly before an order is packed;
+  after packing and before shipping it becomes a cancellation request.
+
+D18  SIZE GUIDE AND FAQS
+  DEFAULT: reusable size_guides table assigned to categories with an optional per-product
+  override. faqs table with scope: global, category or product.
+
+D19  IMAGES
+  DEFAULT: the browser resizes images at upload time into three WebP widths
+  (480, 960, 1600) and stores all three (works on any Supabase plan). Pages use srcset,
+  explicit width/height, lazy loading, and the hero image is preloaded with
+  fetchpriority="high". Alt text is required in admin for every image.
+
+D20  EMAIL
+  DEFAULT: provider-agnostic email adapter plus an email_outbox table (queued / sent /
+  failed). Transactional templates: order placed, payment failed, order shipped, order
+  delivered, return update, refund processed, support reply. The UI only says "email sent"
+  when the outbox row is marked sent.
+
+D21  SHIPPING PROVIDER
+  DEFAULT: manual tracking (carrier name, tracking number, tracking URL) in v1.
+  A shipping-provider adapter interface exists for later (e.g. Shiprocket, Delhivery).
+
+D22  SCHEDULING
+  DEFAULT: scheduled publishing and scheduled sale prices are evaluated at read time
+  (publish_at <= now(), sale_start <= now() < sale_end). No cron needed for those.
+  pg_cron is used only for reservation expiry.
+
+D23  ENVIRONMENTS AND DEMO DATA
+  DEFAULT: separate Supabase projects for development, staging and production, migrated
+  with the Supabase CLI. Demo data lives only in supabase/seed/demo/ and every demo row
+  has is_demo = true. Reports exclude demo rows by default. The production build must
+  never run demo seeds.
+
+D24  ANALYTICS AND TRACKING
+  DEFAULT: no third-party tracking in v1. If added later, add a consent banner first.
+  Admin analytics come only from the site's own database.
+
+D25  SERVER CODE
+  DEFAULT: Edge Functions are TypeScript (Deno) with shared validation in
+  supabase/functions/_shared. Client-side validation is a separate convenience layer;
+  the server validates everything again.
+
+D26  SEARCH
+  DEFAULT: Postgres full-text search over product name, description and category, exposed
+  through productService.search(). A search icon in the navbar opens a search overlay;
+  /search shows full results with the same filters and sorting as category pages.
+
+D27  NAVBAR
+  DEFAULT: three zones. Left: menu button (opens an accessible overlay/drawer). Center:
+  logo, exactly centered. Right: search, wishlist (with count), cart (with count) and
+  account icons. Menu items and footer links come from admin-managed tables.
+  Variants: transparent (home page over the hero only), solid (every other page, and the
+  home page after scrolling past the hero or while the menu is open).
+
+D28  CATEGORY FILTERS
+  DEFAULT: price range, size, color, fit, availability. The "brand" filter is removed
+  (single-brand store). "Fit" is an attribute with admin-editable values
+  (e.g. slim, regular, relaxed, oversized).
+
+D29  CONTENT PAGES
+  DEFAULT: About, Shipping, Returns, Privacy, Terms and similar pages live in a
+  content_pages table, are editable in admin, and are rendered by one template at /pages/<slug>.
+  Seeded text is clearly marked TEMPLATE - REVIEW BEFORE LAUNCH.
+
+D30  ACCESSIBILITY TARGET
+  DEFAULT: WCAG 2.2 AA. Keyboard-complete, visible focus, prefers-reduced-motion respected,
+  no horizontal page scroll at 320px, touch targets at least 44x44px.
+
+D31  ADMIN HOSTING
+  DEFAULT: admin lives under /admin on the same origin in v1, protected by a strict
+  Content-Security-Policy, mandatory MFA and server-side authorization. Documented upgrade
+  path: move admin to a separate subdomain (admin.<your-domain>) before the business grows.
+
+D32  CHARTS
+  DEFAULT: Chart.js for admin charts, fed only by real aggregate queries/RPCs.
+  No chart renders with invented data. Empty datasets show an empty state.
+
+D33  PAGINATION
+  DEFAULT: category/collection/search pages use a "Load more" button that also updates a
+  ?page= parameter so URLs are shareable. Admin tables use numbered pagination
+  (default 25 rows, maximum 100).
+
+D34  ACCOUNT DELETION
+  DEFAULT: customers can request account deletion from Account Settings. Admin processes
+  it; personal data is erased or anonymized, but order and invoice records are retained in
+  anonymized form for accounting. Confirm retention duties with a qualified adviser.
+
+D35  OPTIMISTIC LOCKING
+  DEFAULT: products, articles, content pages, coupons and settings carry an integer
+  version. Updates must pass the version they loaded; a mismatch returns CONFLICT_VERSION
+  and the admin UI shows a "this was changed by someone else" prompt.
+
+
+================================================================================
+PART 2  -  DESIGN TOKENS AND COLOR PALETTE   (edit this part to re-theme the site)
+================================================================================
+
+2.1 RULES
+  - ALL colors, fonts, spacing, radii, shadows and motion values live in ONE file:
+    src/styles/tokens.css. This part of the brief is its specification.
+  - Components may use ONLY the semantic variables (--color-*, --font-*, --space-*, ...).
+    Raw hex values, raw rgb() values and "magic" pixel sizes outside tokens.css are bugs.
+    Add a lint/grep check (npm run lint) that fails on hex colors outside tokens.css.
+  - To change the look of the site, edit only the PALETTE block (section 2.3) and
+    optionally the SEMANTIC ROLE mappings. Nothing else should need to change.
+  - After any palette change, run `npm run check:contrast`. This script must read the
+    pairs listed in section 2.5 from tokens.css, compute WCAG contrast ratios, and fail
+    below the stated minimum. Phase 0 creates this script.
+  - The palette is deliberately restrained: warm off-white paper, near-black ink,
+    one denim-blue accent (echoes the blue jeans in the hero), one sand highlight.
+    Semantic colors (sale/success/warning/error) are used only for status, never decoration.
+
+2.2 TYPOGRAPHY (editable)
+  Display / headings : "Cormorant Garamond", serif, weights 500 and 700
+                       (editorial, fashion-magazine feel; used for the hero heading,
+                       article titles, section titles)
+  Body / UI          : "Inter", sans-serif, weights 400, 500, 600
+  Admin              : Inter only
+  Fonts are self-hosted as woff2 (no external font CDN), with font-display: swap and
+  real fallback stacks:
+    --font-display: "Cormorant Garamond", "Times New Roman", serif;
+    --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  To change fonts: replace the files in /public/fonts/, update the @font-face rules and
+  these two variables.
+
+2.3 TOKENS FILE  (src/styles/tokens.css)
+
+:root {
+  /* ===== PALETTE: EDIT HERE ================================================ */
+  --palette-ink:        #111111;   /* near-black text, admin sidebar */
+  --palette-paper:      #FAF8F5;   /* page background (warm off-white) */
+  --palette-white:      #FFFFFF;   /* cards, inputs, text on dark/accent */
+  --palette-stone-100:  #F1EEE9;   /* alternate surface */
+  --palette-stone-200:  #E7E2DA;   /* hairlines, borders */
+  --palette-stone-400:  #B9B2A7;   /* stronger borders, disabled */
+  --palette-stone-600:  #6B6862;   /* muted text */
+  --palette-denim-100:  #DCE5EF;   /* soft accent background */
+  --palette-denim-500:  #2B4A6F;   /* ACCENT (buttons, links, focus ring) */
+  --palette-denim-700:  #1C3350;   /* accent hover/pressed */
+  --palette-sand-300:   #C8B8A2;   /* highlight, labels, editorial details */
+  --palette-red-100:    #F6DEDC;
+  --palette-red-600:    #B3261E;   /* sale price, errors */
+  --palette-green-100:  #DDEBE4;
+  --palette-green-700:  #2F6B4F;   /* success, in stock */
+  --palette-amber-100:  #F5E8CF;
+  --palette-amber-800:  #8A5A12;   /* warnings, low stock */
+
+  /* ===== SEMANTIC ROLES: components use ONLY these ========================= */
+  --color-bg:             var(--palette-paper);
+  --color-surface:        var(--palette-white);
+  --color-surface-alt:    var(--palette-stone-100);
+  --color-text:           var(--palette-ink);
+  --color-text-muted:     var(--palette-stone-600);
+  --color-border:         var(--palette-stone-200);
+  --color-border-strong:  var(--palette-stone-400);
+  --color-accent:         var(--palette-denim-500);
+  --color-accent-hover:   var(--palette-denim-700);
+  --color-accent-soft:    var(--palette-denim-100);
+  --color-on-accent:      var(--palette-white);
+  --color-highlight:      var(--palette-sand-300);
+  --color-focus-ring:     var(--palette-denim-500);
+  --color-sale:           var(--palette-red-600);
+  --color-error:          var(--palette-red-600);
+  --color-error-soft:     var(--palette-red-100);
+  --color-success:        var(--palette-green-700);
+  --color-success-soft:   var(--palette-green-100);
+  --color-warning:        var(--palette-amber-800);
+  --color-warning-soft:   var(--palette-amber-100);
+  --color-disabled:       var(--palette-stone-400);
+
+  /* Navbar (see D27) */
+  --color-nav-fg-over-hero: var(--palette-white);
+  --color-nav-fg-solid:     var(--palette-ink);
+  --color-nav-bg-solid:     var(--palette-paper);
+  --color-hero-text:        var(--palette-white);
+  --color-hero-scrim:       rgb(17 17 17 / 0.40);   /* keep >= 0.30 so white text stays legible */
+
+  /* Admin */
+  --color-admin-sidebar-bg:   var(--palette-ink);
+  --color-admin-sidebar-fg:   var(--palette-white);
+  --color-admin-sidebar-active: var(--palette-denim-500);
+
+  /* ===== TYPOGRAPHY ======================================================== */
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --text-xs:   clamp(0.75rem, 0.73rem + 0.1vw, 0.8125rem);
+  --text-sm:   clamp(0.8125rem, 0.79rem + 0.12vw, 0.9rem);
+  --text-base: clamp(0.9375rem, 0.91rem + 0.15vw, 1rem);
+  --text-lg:   clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-xl:   clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --text-2xl:  clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --text-3xl:  clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --text-hero: clamp(3rem, 1.5rem + 8vw, 9rem);       /* "Fashion as a Class" */
+  --leading-tight: 1.1;
+  --leading-body:  1.6;
+  --tracking-caps: 0.14em;                            /* uppercase labels, nav */
+
+  /* ===== SPACING, SHAPE, ELEVATION ======================================== */
+  --space-1: 0.25rem;  --space-2: 0.5rem;  --space-3: 0.75rem;  --space-4: 1rem;
+  --space-5: 1.5rem;   --space-6: 2rem;    --space-7: 3rem;     --space-8: 4rem;
+  --space-9: 6rem;     --space-10: 8rem;
+  --container-max: 1360px;
+  --container-pad: clamp(1rem, 4vw, 3rem);
+  --radius-sm: 2px;  --radius-md: 4px;  --radius-pill: 999px;   /* editorial = sharp corners */
+  --shadow-sm: 0 1px 2px rgb(17 17 17 / 0.06);
+  --shadow-md: 0 8px 24px rgb(17 17 17 / 0.10);
+  --border-hairline: 1px solid var(--color-border);
+
+  /* ===== MOTION ============================================================ */
+  --duration-fast: 150ms;  --duration-base: 250ms;  --duration-slow: 500ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ===== LAYERING ========================================================== */
+  --z-nav: 100;  --z-menu: 200;  --z-modal: 300;  --z-toast: 400;
+}
+
+/* Breakpoints (CSS cannot use variables in media queries; use these exact values everywhere):
+   sm 480px | md 768px | lg 1024px | xl 1280px | 2xl 1536px   (mobile-first, min-width) */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+2.4 OPTIONAL ALTERNATIVE PALETTES (swap the PALETTE block to try one)
+  A. "Monochrome Atelier"  ink #111111 / paper #F7F7F5 / accent #111111 / highlight #BDBDB6
+  B. "Olive Workwear"      ink #1A1A17 / paper #F6F4EE / accent #3E4A2F / highlight #C9B79C
+  C. "Midnight Tailoring"  ink #0E1420 / paper #F5F6F8 / accent #1B2B4B / highlight #B8A27A
+  Re-run check:contrast after swapping.
+
+2.5 CONTRAST PAIRS THE check:contrast SCRIPT MUST VERIFY (approximate expected ratios)
+  Pair (foreground on background)                     Minimum   Expected with default palette
+  --color-text on --color-bg                            4.5       ~17:1
+  --color-text-muted on --color-bg                      4.5       ~5.2:1
+  --color-on-accent on --color-accent                   4.5       ~8.5:1
+  --color-accent on --color-bg (links)                  4.5       ~8:1
+  --color-error on --color-bg                           4.5       ~6:1
+  --color-success on --color-bg                         4.5       ~5.5:1
+  --color-warning on --color-bg                         4.5       ~5.5:1
+  --color-sale on --color-surface                       4.5       ~6:1
+  --color-focus-ring vs --color-bg (non-text, 3:1)      3.0       ~8:1
+  --color-nav-fg-over-hero on hero image + scrim        4.5       must be checked visually and with a
+                                                                  sampled-pixel test on the real hero photo
+  Ratios above are estimates; the script's computed values are authoritative.
+
+2.6 BRAND ASSETS THAT MUST EXIST BEFORE LAUNCH (tokens cannot replace these)
+  /public/brand/logo.svg (and a light-on-dark variant), favicon set, apple-touch-icon,
+  og-default.jpg (1200x630), hero images (desktop, tablet, mobile crops).
+
+
+================================================================================
+PART 3  -  SHARED FOUNDATION
+================================================================================
+
+3.1 TOOLING, FOLDERS AND CONFIGURATION
+------------------------------------------------------------------------------
+Folder structure (adapt to the existing project; do not create duplicates):
+
+  /index.html, shop.html, category.html, collection.html, product.html, search.html,
+  articles.html, article.html, page.html, contact.html, auth.html, reset-password.html,
+  auth-callback.html, cart.html, checkout.html, order-confirmation.html, track-order.html,
+  account.html, wishlist.html, 404.html
+  /admin/*.html                      (PART 7)
+  /public/                           fonts, brand assets, robots.txt
+  /src/config/                       env loading, assertConfig(), feature flags
+  /src/core/                         money, dom, router, events, errors, validate, format, storage, a11y
+  /src/services/                     authService, profileService, productService, categoryService,
+                                     cartService, wishlistService, addressService, couponService,
+                                     checkoutService, orderService, paymentService, reviewService,
+                                     contentService, searchService, returnService, supportService,
+                                     admin/* (one admin service per module)
+  /src/repositories/                 interface definitions (JSDoc typedefs + contract tests)
+  /src/adapters/backend/supabase/    ONLY place that imports the Supabase SDK
+  /src/adapters/storage/             storage interface + Supabase implementation
+  /src/adapters/payments/            payment interface + Razorpay implementation
+  /src/adapters/email/               email interface (+ outbox)
+  /src/components/                   navbar, footer, product-card, gallery, price, size-selector,
+                                     color-selector, quantity-stepper, toast, modal, drawer,
+                                     breadcrumbs, pagination, empty-state, error-state, skeleton, form fields
+  /src/pages/                        one entry module per HTML page
+  /src/styles/                       tokens.css, reset.css, base.css, layout.css, components/*.css,
+                                     pages/*.css, admin/*.css
+  /supabase/migrations/              ordered SQL migrations
+  /supabase/functions/               Edge Functions (TypeScript) + _shared/
+  /supabase/seed/demo/               demo-only seed data (is_demo = true)
+  /tests/                            unit, contract, e2e
+  routes.config.js, vite.config.js, netlify.toml, public/_headers (generated), .env.example, .gitignore
+  ARCHITECTURE.md, CONTRACTS.md, DECISIONS_LOG.md, README.md
+
+Environment variables
+  PUBLIC (browser; prefix VITE_; safe to expose):
+    VITE_BACKEND=supabase
+    VITE_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
+    VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+    VITE_SITE_URL=YOUR_WEBSITE_URL
+    VITE_STORAGE_PUBLIC_BUCKET=product-images
+    VITE_RAZORPAY_KEY_ID=YOUR_RAZORPAY_KEY_ID
+    VITE_CAPTCHA_SITE_KEY=YOUR_CAPTCHA_SITE_KEY
+    VITE_SENTRY_DSN=OPTIONAL
+  SERVER-ONLY (Edge Function secrets or hosting secret manager; never in the repo):
+    SUPABASE_SERVICE_ROLE_KEY=SET_ONLY_AS_A_SERVER_SIDE_SECRET
+    RAZORPAY_KEY_SECRET=SET_ONLY_AS_A_SERVER_SIDE_SECRET
+    RAZORPAY_WEBHOOK_SECRET=SET_ONLY_AS_A_SERVER_SIDE_SECRET
+    CAPTCHA_SECRET_KEY=SET_ONLY_AS_A_SERVER_SIDE_SECRET
+    EMAIL_PROVIDER=YOUR_CHOSEN_PROVIDER
+    EMAIL_API_KEY=SET_ONLY_AS_A_SERVER_SIDE_SECRET
+    ORDER_ACCESS_TOKEN_SECRET=SET_ONLY_AS_A_SERVER_SIDE_SECRET
+  src/config/ exposes assertConfig(), which returns the list of missing/invalid public
+  values so every page can render a clear "Setup required" screen (listing the missing
+  variable NAMES, never values) instead of a raw SDK error.
+
+Hosting files
+  - routes.config.js is the single list of clean URLs. A build step writes _redirects
+    (Netlify rewrites, status 200) and the Vite dev server reads the same list.
+  - netlify.toml: build command, publish directory, Edge Function for SEO injection (Phase 9).
+  - _headers: Content-Security-Policy (default-src 'self'; script-src 'self' plus the
+    Razorpay checkout script origin and the CAPTCHA script origin; connect-src 'self' plus
+    your Supabase origin and Razorpay API origins; img-src 'self' data: plus your Supabase
+    storage origin; frame-src for Razorpay and CAPTCHA; frame-ancestors 'none';
+    object-src 'none'; base-uri 'self'), X-Content-Type-Options: nosniff,
+    Referrer-Policy: strict-origin-when-cross-origin, Permissions-Policy (disable unused APIs).
+    Keep the admin CSP strict. Verify the CSP in a real browser with checkout open.
+  - robots.txt: disallow /admin, /account, /checkout, /cart, /order-confirmation, /track-order.
+  - sitemap.xml: generated from published products, categories, collections, articles and pages.
+
+
+3.2 ROUTES AND COMPLETE PAGE INVENTORY
+------------------------------------------------------------------------------
+Every page below must exist by launch. Pages marked NEW had no specification before.
+
+STOREFRONT
+  Route                               Template            Access            Phase
+  /                                   index.html          public            P3
+  /shop                               shop.html (NEW)     public            P3
+  /category/:slug                     category.html       public            P3
+  /collections/:slug                  collection.html     public            P3
+    (aliases: /new-arrivals, /sale, /trending, /featured map to collection slugs)
+  /products/:slug  (?color=<slug>)    product.html        public            P3
+  /search?q=                          search.html (NEW)   public            P3
+  /articles                           articles.html (NEW) public            P3
+  /articles/:slug                     article.html (NEW)  public            P3
+  /pages/:slug                        page.html (NEW)     public            P6
+  /contact                            contact.html (NEW)  public            P6
+  /login, /signup, /forgot-password   auth.html           public            P4
+  /reset-password                     reset-password.html (NEW)  recovery link   P4
+  /auth/callback                      auth-callback.html (NEW)   OAuth/email   P4
+  /cart                               cart.html           public            P4
+  /wishlist                           wishlist.html       public (guest local) P4
+  /checkout                           checkout.html       public            P5
+  /order-confirmation/:orderNumber    order-confirmation.html  owner or valid token  P5
+  /track-order                        track-order.html (NEW)   public (CAPTCHA)      P5
+  /account                            account.html        authenticated     P6
+  /account/orders                     account.html (section)
+  /account/orders/:id                 account.html (section; NEW order detail, tracking,
+                                      invoice, cancel/return actions)
+  /account/addresses, /account/settings, /account/returns (NEW), /account/support (NEW)
+  /404                                404.html (NEW)      public            P3
+
+ADMIN  (all require authentication + MFA + a permission; see PART 7 for the full list)
+  /admin/login.html, /admin/index.html, products, product-create, product-edit,
+  inventory, categories, collections (NEW split), navigation (NEW), orders,
+  order-details, returns, customers, customer-details, requests, request-details,
+  coupons, reviews, content, articles, pages (NEW), shipping, payments, analytics,
+  notifications, activity-log, staff, settings, security (NEW: MFA enrolment).
+
+Behavior rules for routing
+  - A slug/ID that does not exist renders the shared 404 state (not a blank page).
+  - Filters, sort and page live in the query string so URLs are shareable.
+  - Protected pages redirect to /login?next=<original path+query>; after login return there.
+  - Real protection is server-side (RLS / Edge Function checks). Client redirects are UX only.
+
+
+3.3 STATE MACHINES  (three separate machines; never mix them in one status field)
+------------------------------------------------------------------------------
+ORDER STATUS (orders.order_status)
+  pending_payment  -> confirmed | cancelled | expired
+  awaiting_confirmation (COD only, when the setting "COD needs staff confirmation" is on)
+                   -> confirmed | cancelled
+  confirmed        -> processing | cancelled
+  processing       -> packed | cancelled
+  packed           -> shipped | cancelled   (cancellation here is a request, reviewed by staff)
+  shipped          -> delivered
+  delivered        -> (terminal; returns handled by the return machine)
+  cancelled, expired -> terminal
+  Rules: transitions are applied ONLY by the SQL function
+  transition_order(order_id, to_status, reason, actor), which checks an allowed-transition
+  table, requires a reason where marked, writes an order_events row and an audit_log row,
+  and is idempotent.
+
+PAYMENT STATUS (orders.payment_status, derived from payments/refunds rows)
+  unpaid (COD before collection) | pending | paid | failed | partially_refunded | refunded
+  - "paid" for online payments is set ONLY by the verified server-side payment verification
+    or a verified webhook event. Never by a redirect, a client callback, or an admin button.
+  - COD becomes "paid" only through a permission-controlled, audited manual reconciliation.
+  - "Refund pending" is a filter over refunds rows with status pending, not a payment status.
+
+RETURN STATUS (return_requests.status)
+  submitted -> under_review -> approved | rejected
+  approved  -> item_received -> refund_processing -> refunded -> closed
+  rejected  -> closed
+  request type: cancellation | return | refund
+
+CUSTOMER-FACING LABELS (single mapping table in src/core/status-labels.js)
+  pending_payment            -> "Awaiting payment"
+  awaiting_confirmation, confirmed -> "Order placed"
+  processing, packed         -> "Processing"
+  shipped                    -> "Shipped"
+  delivered                  -> "Delivered"
+  cancelled                  -> "Cancelled"
+  expired                    -> "Payment not completed"
+  return statuses            -> "Return requested / approved / received / refunded / declined"
+
+ADMIN FILTER MAPPING (each filter is a query over the three machines)
+  New orders              order_status in (confirmed, awaiting_confirmation) and not yet viewed
+  Awaiting confirmation   order_status = awaiting_confirmation
+  Processing / Packed / Shipped / Delivered / Cancelled   order_status = that value
+  Payment pending / failed   payment_status = pending / failed
+  Return requested        exists return_request with status in (submitted, under_review, approved, item_received)
+  Refund pending          exists refund with status = pending
+  Refunded                payment_status in (refunded, partially_refunded)
+  Needs attention         requires_attention = true
+
+
+3.4 PRICING ENGINE, STOCK AND ORDER CREATION  (single source of truth)
+------------------------------------------------------------------------------
+One Postgres function computes every total shown anywhere:
+
+  quote_cart(items jsonb, coupon_code text, pincode text, shipping_method text,
+             payment_method text, customer_id uuid default null) returns jsonb
+
+  items = [{ variant_id, quantity }]  (prices are never accepted from the client)
+  returns:
+    lines[]  { variant_id, product_name, color, size, unit_price_minor, compare_at_minor,
+               quantity, line_subtotal_minor, line_discount_minor, tax_minor, issues[] }
+               issues: out_of_stock | insufficient_stock(available) | unavailable | price_changed
+    coupon   { code, valid, error_code, discount_minor } (error_code: COUPON_INVALID,
+               COUPON_EXPIRED, COUPON_MIN_ORDER, COUPON_NOT_ELIGIBLE, COUPON_LIMIT_REACHED,
+               COUPON_ALREADY_USED, COUPON_NOT_STARTED)
+    shipping { method, charge_minor, estimated_min_days, estimated_max_days, serviceable }
+    cod_charge_minor, tax {total_minor, breakup[]}, subtotal_minor, discount_total_minor,
+    total_minor, currency
+
+  Rules
+  - Effective price: sale price if now() is inside the sale window, else base price,
+    plus any variant price override.
+  - Coupon discount is allocated across eligible lines proportionally in minor units;
+    rounding remainders go to the largest eligible line, so lines always sum to the total.
+  - Free-shipping threshold and COD charge come from settings/shipping tables.
+  - Tax is extracted from tax-inclusive prices per tax class.
+  - Callers: cart page (preview), checkout page (preview), create_order (authoritative).
+    The browser may display a preview but never decides a total.
+
+Order creation (Edge Function create-order, calling SQL function create_order_tx):
+  1. Validate input (server-side), verify CAPTCHA for guests if configured.
+  2. Re-run quote_cart inside the transaction.
+  3. Lock inventory rows (SELECT ... FOR UPDATE), reserve stock, insert order + order_items
+     snapshots (name, sku, color, size, image, unit price, discount, tax, HSN/tax class),
+     address snapshot, coupon redemption (pending).
+  4. Idempotency: client sends an idempotency_key; a unique constraint guarantees one order
+     per key; repeated requests return the same order.
+  5. Online payment: create the Razorpay order server-side (amount from the stored order
+     total), store provider ids, return only what the browser needs to open the hosted checkout.
+  6. COD: apply COD rules and confirmation, then convert the reservation.
+Payment verification (Edge Functions verify-payment and razorpay-webhook):
+  - Verify signatures server-side. Store every webhook in payment_events with a UNIQUE
+    provider_event_id so replays do nothing.
+  - On verified capture: set payment paid, order confirmed, convert reservation to sold,
+    redeem coupon, queue email, create admin notification.
+  - On failure: payment failed, order remains pending_payment until expiry; the cart is
+    preserved; the customer can retry on the same order.
+  - Clear the cart only after the order is confirmed by the backend workflow.
+Stock tables
+  inventory (variant_id, on_hand, reserved, low_stock_threshold), stock_reservations
+  (order_id, variant_id, qty, expires_at, status), inventory_movements (append-only: variant,
+  delta, reason, reference, actor). available = on_hand - reserved.
+  Restock on an approved return happens ONLY when the return item is marked received, guarded
+  by a unique constraint so it can never be credited twice.
+Admin and storefront share these same functions; no pricing or stock rule may be
+re-implemented in JavaScript.
+
+
+3.5 DATA MODEL ADDITIONS  (the AI designs the exact schema; these entities must exist)
+------------------------------------------------------------------------------
+  Catalog: categories (max depth 2, enforced), collections (type: manual | auto_new | auto_sale),
+  collection_products (sort), products (status draft/published/archived, publish_at,
+  sale_price, sale_start, sale_end, tax_class, fit, rating_avg, rating_count, version,
+  deleted_at), product_colors, product_images (color_id nullable, three widths, alt text, sort),
+  product_variants, inventory, inventory_movements, stock_reservations, size_guides, faqs,
+  related_products.
+  Customers: profiles (no role column), addresses, wishlists/wishlist_items, carts/cart_items
+  (authenticated users only), reviews, account_deletion_requests.
+  Commerce: coupons, coupon_redemptions, shipping_zones, shipping_rates, serviceable_pincodes,
+  tax_classes, orders (including is_demo, requires_attention, first_viewed_at,
+  guest_access_token_hash, invoice_number), order_items, order_events, payments, payment_events, refunds,
+  return_requests, return_items, support_requests, support_messages (is_internal flag),
+  email_outbox, notifications.
+  Content: articles (status, publish_at, label enum NEW|TRENDING|EDITORS_PICK, featured_rank,
+  cover, markdown body, seo fields, version), homepage_sections (type, config jsonb validated
+  against a schema, sort, status, publish_at), banners, announcement_bars, navigation_menus,
+  navigation_items, content_pages.
+  Platform: staff_members, roles, permissions, role_permissions, settings_public,
+  settings_private (never readable by the browser), audit_log (append-only: UPDATE/DELETE
+  revoked, written by triggers), rate_limits.
+  Conventions: created_at/updated_at on every table, foreign keys, CHECK constraints
+  (non-negative stock, sale price < base price), useful indexes, soft delete or archive
+  when order history exists, is_demo on every seedable table.
+
+
+3.6 STORAGE AND EMAIL
+------------------------------------------------------------------------------
+Buckets (set allowed MIME types and size limits on the bucket itself)
+  product-images   public read; staff write (Product Manager/Owner)  - product, color, category images
+  content-images   public read; staff write (Content Manager/Owner) - articles, banners, hero
+  avatars          private; owner read/write own folder only
+  return-evidence  private; customer writes own request folder; staff with returns permission read
+  support-files    private; same pattern as return-evidence
+  Private files are served by short-lived signed URLs.
+Uploads: validate type and size in the browser AND by bucket policy; resize in the browser
+(D19) before upload; reject SVG uploads from customers.
+Email: all emails go through the email adapter and email_outbox (D20). Auth emails
+(verify, reset) use Supabase Auth templates with custom SMTP. Admin Settings shows email
+configuration status; if not configured, support replies are saved but flagged "not sent".
+
+
+3.7 SECURITY BASELINE  (implemented, not just described)
+------------------------------------------------------------------------------
+  - RLS enabled on every table that holds customer or business data; public read only on
+    intentionally public rows (published products, categories, collections, approved
+    reviews, published articles/pages, public settings).
+  - has_permission(permission) database function used by RLS policies and Edge Functions.
+    Role/permission data is never taken from the client or from editable profile fields.
+  - First Owner provisioning: a documented one-time SQL script run by the project owner
+    in the Supabase SQL editor. Public signup can never grant staff access.
+  - Service-role key exists only inside Edge Functions. Every privileged Edge Function
+    authenticates the caller, checks has_permission, validates input, and writes audit_log.
+  - Rate limiting (rate_limits table) on: coupon validation, guest order lookup, contact form,
+    signup/login helpers, password reset requests. CAPTCHA on signup, login, contact, lookup.
+  - All user-generated or admin-authored text is rendered with textContent or through
+    DOMPurify; never assign raw strings to innerHTML.
+  - Webhook signatures verified; webhook inbox is idempotent.
+  - Customers cannot read or change another customer's order, address, cart, wishlist,
+    ticket or file by changing an ID (covered by RLS tests).
+  - Audit log stores actor, action, entity, before/after summary (no secrets, minimal personal data).
+  - Standard error format everywhere: { error: { code, message, details? } } with no stack
+    traces or SQL text. Application error codes: AUTH_REQUIRED, FORBIDDEN, NOT_FOUND,
+    VALIDATION_FAILED, OUT_OF_STOCK, PRICE_CHANGED, COUPON_*, CONFIG_MISSING, NETWORK,
+    RATE_LIMITED, CONFLICT_VERSION, PAYMENT_FAILED, SERVER_ERROR.
+  - Passwords are handled only by Supabase Auth.
+
+
+3.8 HTML RULES  (every page)
+------------------------------------------------------------------------------
+Shared page shell
+  <!doctype html>, lang="en", charset, viewport "width=device-width, initial-scale=1,
+  viewport-fit=cover" (never disable zoom), unique <title> and meta description,
+  canonical link, Open Graph + Twitter tags, theme-color from the palette, favicon set,
+  preload for the two critical font files, a "Skip to content" link as the first focusable
+  element, landmarks: <header> (navbar mount), <main id="main" tabindex="-1">, <footer>
+  (footer mount), a polite aria-live region for toasts, and a <noscript> message.
+Content rules
+  - Semantic elements (nav, main, article, section, figure, button vs a used correctly).
+  - Every form control has a visible <label>; errors are linked with aria-describedby and
+    announced; required fields marked; autocomplete attributes set.
+  - Images: meaningful alt text (empty alt only for decorative images), width and height set
+    to prevent layout shift, srcset + sizes, loading="lazy" except the hero/LCP image
+    (fetchpriority="high"). Product cards use a fixed aspect-ratio box (4/5).
+  - Navbar and footer mount without causing a layout jump (reserve their height in CSS).
+  - Structured data (JSON-LD) for Product (offers, availability, aggregateRating),
+    BreadcrumbList, Article and Organization is added in Phase 9.
+  - SEO for client-rendered pages: an Edge Function injects title, description, canonical,
+    OG tags and JSON-LD into product, category, collection, article and page HTML for each
+    slug, so crawlers and link previews see real content (Phase 9). Until then, document the
+    limitation in README.
+
+3.9 CSS RULES
+------------------------------------------------------------------------------
+  - Files: tokens.css -> reset.css -> base.css -> layout.css -> components/*.css ->
+    pages/*.css -> utilities.css, ordered with @layer (reset, tokens, base, layout,
+    components, pages, utilities). Admin styles in styles/admin/ reuse tokens, not storefront
+    component CSS.
+  - Naming: BEM-lite with a prefix: .c-product-card, .c-product-card__title, .c-product-card--sale;
+    layout helpers .l-container, .l-grid; state classes .is-open, .is-loading.
+  - Mobile-first. Use the breakpoints from PART 2 only. Fluid type via the token scale.
+    No horizontal page scroll at 320px; wide tables/code/diagrams scroll inside their own container.
+  - No raw colors or arbitrary font sizes outside tokens.css (lint check).
+  - Focus: a clear :focus-visible outline using --color-focus-ring on every interactive element.
+  - Motion: subtle transitions only (--duration-*); honor prefers-reduced-motion.
+  - Navbar variants (D27): .c-nav--over-hero (transparent, light foreground, scrim behind),
+    .c-nav--solid, .c-nav--scrolled, .c-nav--menu-open. Switch with an IntersectionObserver on
+    the hero, not a scroll listener. Pages without a hero always start solid.
+  - Hero: separate art-directed crops for mobile/tablet/desktop (<picture> with sources),
+    text placement adjusted per breakpoint (not just scaled), scrim to guarantee legibility.
+  - Skeleton and empty/error states use shared components and tokens.
+  - Print stylesheet for the invoice page.
+
+3.10 JAVASCRIPT RULES
+------------------------------------------------------------------------------
+Layering: pages -> services -> repositories(interfaces) -> adapters -> server. Pages never
+call the Supabase SDK, never build SQL/table names, never read raw session objects.
+
+Core utilities (src/core), implemented once and reused:
+  money.js      formatMoney(minor), parse, arithmetic helpers (integers only)
+  dom.js        h(tag, props, children) element builder, escapeText, setSafeHTML (DOMPurify)
+  router.js     getPathParam(), getQuery(), setQuery({replace}), buildUrl(route, params)
+  events.js     tiny pub/sub bus: 'auth:changed', 'cart:changed', 'wishlist:changed'
+  errors.js     AppError(code, message, details), normalizeError(anyError)
+  validate.js   email, phone (India), PIN (6 digits), password strength, required, length
+  format.js     dates in Asia/Kolkata, relative times, order numbers
+  storage.js    safe localStorage wrapper (try/catch, namespaced "sf:", JSON helpers)
+  a11y.js       focus trap, focus restore, announce() for the live region
+Behavior rules:
+  - Auth hydration: every page renders the navbar in a "pending" state, then updates once
+    authService.restore() resolves, so there is no flash of "Login" for signed-in users.
+  - Protected pages: call initPage({ protect: true }); do not render private content until
+    the session is confirmed. Add a pageshow handler so the Back button after logout does
+    not display a cached private page.
+  - Cross-tab sync: listen to the "storage" event so cart/wishlist/auth changes appear in
+    other open tabs.
+  - Cart: stores variant_id + quantity only. Every render of totals calls quote_cart through
+    cartService.quote(). If a price changed since the item was added, show a visible notice.
+  - Duplicate submissions: disable the submit button and use idempotency keys for orders,
+    payments, returns and support messages.
+  - Never show success until the operation actually succeeded; show loading, error and
+    empty states for every data-driven region.
+  - Debounce search and filter inputs; cancel stale requests (AbortController).
+  - Every user-visible async action reports through the toast component.
+
+Service contracts (CONTRACTS.md must define full signatures; these names are mandatory)
+  authService       signUp, signIn, signInWithGoogle, signOut, restore, resetPasswordRequest,
+                    updatePassword, getSession, hasRole, hasPermission, onChange
+  profileService    getProfile, updateProfile, uploadAvatar, requestAccountDeletion
+  productService    getProductBySlug, listProducts({filters,sort,page}), search(q,...),
+                    getRelated(productId), getAvailability(variantIds)
+  categoryService   listCategories, getCategoryBySlug, listCollections, getCollectionBySlug
+  contentService    getHomepageSections, getArticles({featured,page}), getArticleBySlug,
+                    getNavigation(menuKey), getPage(slug), getAnnouncements, getPublicSettings
+  cartService       hydrate(session), add(variantId, qty), setQty, remove, clear, quote(opts),
+                    count, subscribe
+  wishlistService   hydrate, toggle(productId, variantId?), remove, clear, list, has, subscribe
+  addressService    list, create, update, remove, setDefault
+  couponService     previewCoupon(code, cartLines)   (preview only; server is authoritative)
+  checkoutService   startCheckout, createOrder(idempotencyKey), startPayment, confirmPayment,
+                    getOrderForConfirmation(orderNumber, accessToken?)
+  orderService      listMyOrders, getMyOrder(id), cancelOrder, trackOrder, lookupGuestOrder
+  returnService     getEligibility(orderItemId), submitRequest, listMyRequests
+  reviewService     listForProduct, canReview(productId), submit, edit
+  supportService    submitRequest, listMyRequests, getThread, reply
+  Admin services mirror PART 7 modules (adminProductService, adminInventoryService,
+  adminOrderService, adminReturnService, adminCustomerService, adminSupportService,
+  adminPromotionService, adminContentService, adminAnalyticsService, adminNotificationService,
+  adminAuditService, adminStaffService, adminSettingsService).
+
+Bootstrap used by every page (reference sketch, not a replacement for real code):
+
+  // src/core/bootstrap.js
+  export async function initPage({ protect = false, permission = null } = {}) {
+    const missing = assertConfig();
+    if (missing.length) return renderSetupRequired(missing);   // names only, never values
+    mountNavbar({ auth: 'pending' });
+    const session = await authService.restore();
+    const denied = (protect && !session) ||
+                   (permission && !(await authService.hasPermission(permission)));
+    if (denied) {
+      return location.replace('/login?next=' +
+        encodeURIComponent(location.pathname + location.search));
+    }
+    await cartService.hydrate(session);       // guest -> account merge happens once, here
+    await wishlistService.hydrate(session);
+    mountNavbar({ session, cartCount: cartService.count(),
+                  wishlistCount: wishlistService.count() });
+    mountFooter();
+  }
+
+
+3.11 LEGAL, TAX, OPERATIONS AND LAUNCH READINESS
+------------------------------------------------------------------------------
+  - Store seller details (legal name, address, GSTIN, support contact, grievance contact)
+    in settings and show them in the footer and relevant pages.
+  - Policy pages (shipping, returns/refunds, cancellation, privacy, terms) are seeded as
+    clearly marked templates and must be reviewed by a qualified person before launch.
+    Add a consent line at signup/checkout linking to them. Add cookie consent only if
+    non-essential cookies or analytics are introduced.
+  - Tax invoice: printable page generated from the order snapshot (seller details, buyer
+    details, item lines with tax breakup, invoice number sequence). PDF export later.
+  - Supabase plan: before launch, confirm the plan includes what you need (project pausing
+    behavior, backups / point-in-time recovery, email limits, image transformations).
+    Use a paid production plan for a live business.
+  - Monitoring: optional error-monitoring adapter (VITE_SENTRY_DSN) with personal data
+    scrubbing; uptime check on the site and on the webhook endpoint.
+  - Backups and recovery: document how to restore the database and storage.
+  - Staging: test checkout with Razorpay TEST keys on staging before switching production
+    to live keys.
+
+
+3.12 DEFINITION OF DONE  (applies to every phase)
+------------------------------------------------------------------------------
+  [ ] npm run lint, build and test were actually run and pass (paste the real output summary).
+  [ ] No console errors on any page produced in the phase.
+  [ ] No file outside src/adapters/ imports the Supabase SDK (ESLint rule proves it).
+  [ ] No hex colors or magic sizes outside tokens.css (lint check proves it).
+  [ ] Keyboard-only walkthrough works; focus is visible; labels and alt text present.
+  [ ] 320px, 375px, 768px, 1024px, 1440px layouts checked; no horizontal page scroll.
+  [ ] Loading, empty, error and "setup required" states exist for each data region.
+  [ ] Every button and link on the page performs its real action or is not rendered.
+  [ ] ARCHITECTURE.md, CONTRACTS.md and DECISIONS_LOG.md updated.
+  [ ] A list of anything that could not be verified without credentials is written down.
+
+
+================================================================================
+PART 4  -  BUILD PHASES  (one prompt per phase; do them in order)
+================================================================================
+For every phase: paste PART 0-3 plus the sections named under "READ". Finish with the
+Definition of Done in 3.12. Do not start a phase until the previous one is accepted.
+
+
+--------------------------------------------------------------------------------
+PHASE 0  -  DECISIONS, SCAFFOLD AND TOOLING
+--------------------------------------------------------------------------------
+READ: PART 0, 1, 2, 3.1, 3.8-3.10.
+DO:
+  1. Inspect the existing project (or say none exists). List what is reusable.
+  2. Review PART 1. If any default is impossible or unsafe, record the change in
+     DECISIONS_LOG.md with the reason. Otherwise adopt every default.
+  3. Create the repository scaffold from 3.1: Vite multi-page config (auto-globbed inputs),
+     routes.config.js generating _redirects and dev rewrites, netlify.toml, _headers
+     generation, .env.example (every variable, placeholder values only), .gitignore
+     (excludes .env*, node_modules, build output, Supabase local secrets).
+  4. Create src/styles/tokens.css EXACTLY from PART 2, plus reset/base/layout files.
+  5. Create scripts: npm run check:contrast (reads tokens.css, verifies PART 2.5 pairs),
+     a lint rule forbidding hex colors outside tokens.css, and an ESLint
+     no-restricted-imports rule forbidding the Supabase SDK outside src/adapters/.
+  6. Create src/core/* utilities (3.10), src/config/ with assertConfig(), and a
+     "Setup required" screen.
+  7. Write ARCHITECTURE.md (layers, folders, data flow), CONTRACTS.md (service and repository
+     signatures from 3.10) and DECISIONS_LOG.md.
+ACCEPT: npm run dev serves a placeholder page through the shared shell; clean URLs from
+  routes.config.js work in dev and in the generated _redirects; check:contrast passes;
+  the two lint rules demonstrably fail on a deliberate violation (then remove it).
+DO NOT: build any real page yet.
+
+
+--------------------------------------------------------------------------------
+PHASE 1  -  DATABASE, SECURITY AND SERVER LOGIC
+--------------------------------------------------------------------------------
+READ: PART 1 (D04-D18, D22, D23, D35), 3.3, 3.4, 3.5, 3.6, 3.7, PART 6 (sections 4-6).
+DO:
+  1. Write ordered Supabase migrations for every entity in 3.5, with constraints, indexes,
+     timestamps, soft-delete/archive fields, version columns and is_demo flags.
+  2. Write RLS policies for every table and storage bucket policies (3.6, 3.7).
+  3. Write SQL functions: has_permission, quote_cart, create_order_tx, reserve/release/convert
+     stock, transition_order (with allowed-transition table), review-eligibility check,
+     rating-cache trigger, audit triggers (append-only), reservation-expiry job (pg_cron) and
+     the lazy release function, sequence-based order and invoice numbers.
+  4. Write Edge Functions (TypeScript): create-order, verify-payment, razorpay-webhook,
+     create-refund, validate-coupon (rate limited), lookup-guest-order, generate-order-token,
+     send-email (outbox worker), admin-staff-actions (service-role operations such as
+     disabling a user), csv-import-validate.
+  5. Write supabase/seed/demo/ with clearly labeled demo categories, products, colors, sizes,
+     stock, coupons, articles and navigation (all is_demo = true) and the one-time Owner
+     provisioning script (separate file, not part of seeds).
+  6. Write database tests (pgTAP or SQL scripts) covering RLS isolation, quote_cart cases
+     (sale window, coupon limits, rounding, stock issues), reservation expiry, idempotent
+     create_order, duplicate webhook replay, illegal order transitions.
+ACCEPT: migrations apply cleanly on an empty database and are re-runnable in CI; every test
+  above passes and was actually executed; a customer cannot read another customer's rows;
+  quote_cart line totals always sum to the order total.
+DO NOT: put service-role keys anywhere except Edge Function secrets.
+
+
+--------------------------------------------------------------------------------
+PHASE 2  -  APPLICATION LAYERS AND SHARED COMPONENTS
+--------------------------------------------------------------------------------
+READ: PART 1 (D01-D03, D11, D12, D19, D27), 3.1, 3.8-3.10, PART 6 (sections 2, 3, 9).
+DO:
+  1. Implement repository interfaces and the Supabase adapters for every service in 3.10.
+     Translate Supabase errors into AppError codes. No Supabase table names or response
+     shapes leak above the adapter.
+  2. Implement storage, payments (Razorpay) and email adapters behind their interfaces.
+  3. Implement the auth adapter with the remember-me storage adapter and CAPTCHA support.
+  4. Implement services, the bootstrap (initPage), the event bus and cart/wishlist
+     hydration/merge logic.
+  5. Build shared components: navbar (all variants), footer, mobile menu drawer, breadcrumbs,
+     product card (basic version; final design discussed later), price display, gallery
+     base, size/color selectors, quantity stepper, toast, modal, drawer, pagination,
+     empty/error/skeleton states, form fields with validation messages.
+  6. Write contract tests proving a fake in-memory adapter can satisfy the same repository
+     interfaces (demonstrates backend replaceability).
+ACCEPT: a test page renders every component in every state; a contract-test suite runs
+  against both the Supabase adapter (when configured) and the in-memory adapter; the
+  ESLint rule shows zero SDK imports outside adapters.
+
+
+--------------------------------------------------------------------------------
+PHASE 3  -  STOREFRONT BROWSING
+--------------------------------------------------------------------------------
+READ: PART 5.1 (Home), 5.2 (Product), 5.4 (Category), 5.10 (new pages: Shop, Search,
+  Collections, Articles, 404), PART 1 (D04, D15, D19, D26-D29, D33).
+DO: Build, in this order: navbar/footer final polish with data-driven menus -> Home
+  (hero, Exploring, modular sections) -> Category/Collection/Shop/Search (one listing module,
+  filters in the URL) -> Product page (variants, gallery, lightbox, reviews read-only,
+  FAQs, size guide, related) -> Articles index and article detail -> 404.
+ACCEPT: every page loads real data from the backend (or shows a setup-required/empty/
+  error state); changing an article's featured_rank or a collection in the database changes
+  the homepage; ?color= and filter/sort/page URLs are shareable and reload correctly;
+  hero meets the legibility and responsive rules; Lighthouse accessibility check recorded.
+DO NOT: put products in JavaScript arrays; finalize the product card design beyond the
+  Phase 2 baseline unless instructed.
+
+
+--------------------------------------------------------------------------------
+PHASE 4  -  AUTHENTICATION, CART AND WISHLIST
+--------------------------------------------------------------------------------
+READ: PART 5.3 (Login/Signup), 5.5 (Cart), 5.7 (Wishlist), PART 1 (D11, D12), 3.4, 3.10.
+DO: Auth page (login, signup, forgot password, Google), reset-password page, auth-callback
+  page, next-URL handling, already-signed-in handling; Cart page using quote_cart; Wishlist
+  page; guest-to-account merge; cross-tab sync; price-change and stock notices.
+ACCEPT: signup, email confirmation, login, logout, reset and Google flows work against a real
+  Supabase project (or are documented as unverified pending credentials); guest cart merges
+  correctly with an account cart (tested); the cart total always equals quote_cart output;
+  wishlist has no duplicates and survives login; no fake success anywhere.
+
+
+--------------------------------------------------------------------------------
+PHASE 5  -  CHECKOUT, PAYMENTS AND ORDER CONFIRMATION
+--------------------------------------------------------------------------------
+READ: PART 5.8 (Checkout), 5.10 (Order confirmation, Guest tracking), PART 1 (D06-D11, D20),
+  3.3, 3.4, 3.6, PART 6 (section 7 Checkout).
+DO: Checkout page (guest and signed-in, saved addresses, PIN serviceability, shipping options
+  from real rules, coupon, Pay online or COD, terms checkbox, reservation countdown), Buy Now
+  session, Razorpay hosted checkout integration, verify-payment + webhook flows, COD flow,
+  order confirmation page with access token for guests, guest order lookup page, order emails
+  through the outbox, printable invoice.
+ACCEPT (with Razorpay TEST keys): successful payment confirms the order only after server
+  verification; failed payment keeps the cart and allows retry on the same order; replaying a
+  webhook changes nothing; double-clicking Pay creates one order; expired reservation releases
+  stock; late webhook after expiry sets requires_attention; stock can never go negative;
+  a modified browser request cannot change prices, coupons or totals.
+DO NOT: mark anything paid from the browser; store card data.
+
+
+--------------------------------------------------------------------------------
+PHASE 6  -  ACCOUNT, RETURNS, SUPPORT, REVIEWS AND CONTENT PAGES
+--------------------------------------------------------------------------------
+READ: PART 5.6 (Account), 5.10 (Account additions, Contact, Content pages, Returns, Reviews),
+  PART 1 (D16-D18, D29, D34).
+DO: Account dashboard and every section, order detail with tracking and invoice, cancel and
+  return flows with eligibility from settings, returns and support lists, contact form,
+  review submission, account deletion request, content-page template and seeded policy
+  templates, footer links wired to content_pages.
+ACCEPT: every account value comes from the signed-in customer's real rows; changing an ID in
+  the URL never shows someone else's data (tested); return eligibility respects the setting;
+  restock cannot be credited twice; reviews follow the verified-purchase rule.
+
+
+--------------------------------------------------------------------------------
+PHASE 7  -  ADMIN FOUNDATION
+--------------------------------------------------------------------------------
+READ: PART 7 (sections 1, 17, 18, 19, 20), PART 1 (D13, D31, D32, D35), 3.7.
+DO: Admin login with MFA enrolment and enforcement, route/permission guard, shared admin
+  layout (collapsible sidebar, top bar, breadcrumbs, drawers, confirm dialogs, data table
+  component with server-side pagination/sort/filter/bulk selection), access-denied page,
+  dashboard overview from real aggregate RPCs, notifications bell, audit log viewer,
+  staff management (Owner only).
+ACCEPT: a user without staff rows cannot load any admin data even by calling the API directly;
+  each role sees only its permitted modules (tested); the dashboard shows correct empty states
+  on an empty database; optimistic-locking conflict path demonstrated.
+
+
+--------------------------------------------------------------------------------
+PHASE 8  -  ADMIN MODULES
+--------------------------------------------------------------------------------
+READ: PART 7 (sections 2-16), PART 8.
+DO, in this order (each module fully wired before the next): Categories/Collections/
+  Navigation -> Products (multi-section form, variants, image pipeline, bulk actions, CSV
+  import preview) -> Inventory -> Orders and Order details -> Returns/Refunds (via the refund
+  Edge Function) -> Customers -> Support inbox -> Coupons -> Reviews -> Content (homepage
+  sections, articles, pages, banners, announcement bars) -> Shipping -> Payments ->
+  Analytics/Reports -> Settings.
+ACCEPT: the "final goal" in PART 7 section 22 is demonstrated end to end: create a product in
+  admin, see it on the storefront, buy it with test payment, process the order, return and
+  refund it, and see every step in reports and the audit log, with no source edits.
+
+
+--------------------------------------------------------------------------------
+PHASE 9  -  HARDENING AND LAUNCH READINESS
+--------------------------------------------------------------------------------
+READ: 3.8 (SEO), 3.11, 3.12, PART 6 (sections 11-14).
+DO: SEO Edge Function and sitemap, JSON-LD, CSP verification in a real browser, security
+  header audit, performance pass (LCP image, font loading, CLS), accessibility audit (axe +
+  manual keyboard/screen-reader pass), Playwright e2e for the main purchase and return paths,
+  load/rate-limit checks, backup/restore documentation, README with full setup and
+  troubleshooting, migration-to-another-backend guide, file mapping for switching database,
+  auth, storage or payment provider, and a launch checklist (live Razorpay keys, SMTP
+  verified, policy pages reviewed, GST settings confirmed, demo data absent).
+ACCEPT: all earlier acceptance checks still pass; Lighthouse and axe results recorded;
+  a list of remaining external dependencies and unverified items is delivered honestly.
+
+
+================================================================================
+PART 5  -  PAGE SPECIFICATIONS
+================================================================================
+Your original page specifications are kept below, corrected where they conflicted with PART 1-3,
+followed by an ADDITIONS block for each page and the new pages in 5.10. Read each original
+text together with its additions; the additions win on any conflict.
+
+
+--------------------------------------------------------------------------------
+5.0  BRAND AND GLOBAL PROJECT REQUIREMENTS (original, retained)
+--------------------------------------------------------------------------------
+
+LOGO - Smart Fashion
+Type - Fashion (Men's)
+
+GLOBAL PROJECT REQUIREMENTS: This is a single, integrated e-commerce website for Smart Fashion, an independent men's fashion brand. All pages must share a consistent visual identity, reusable components, and a common data model. Use the existing project structure and technology stack rather than creating a separate, incompatible implementation for each page. Keep product data, categories, variants, sizes, colors, inventory, pricing, discounts, customer accounts, wishlists, carts, coupons, and orders connected through a centralized backend. If Supabase is used, use Supabase Auth for authentication, PostgreSQL for structured data, and Supabase Storage for product images, with appropriate Row Level Security policies and secure access controls. Never expose secret keys or trust client-side prices, discounts, stock quantities, or payment status. Create an admin panel for managing products, product variants, inventory, discounts, categories, homepage banners, featured articles, orders, and promotional offers. Reuse the same navbar, footer, product cards, cart logic, and authentication state across all applicable pages. Ensure navigation between modules works correctly, preserve cart and wishlist data appropriately, and handle loading states, errors, empty states, and mobile responsiveness consistently. Before implementing a new page, inspect the existing codebase and reuse its components, functions, database schema, and integrations. Do not overwrite working functionality or introduce duplicate systems. Clearly identify any missing backend configuration or external credentials, and never simulate a successful authentication, payment, order, or database operation. Build and test each module incrementally, verify its integration with existing modules, and provide the complete code for the files that need to be created or modified.
+
+--------------------------------------------------------------------------------
+5.1  HOME PAGE (original, corrected)
+--------------------------------------------------------------------------------
+
+The homepage should have a modern, premium, and aesthetically pleasing design that reflects the identity of an independent fashion brand. The overall visual direction should be minimal, editorial, and sophisticated, taking inspiration from high-end fashion labels, with a strong emphasis on typography, imagery, spacing, and visual storytelling. The design should feel like a fashion magazine blended with an e-commerce experience rather than a conventional online shopping website.
+
+The navbar will have three main sections. The leftmost section will contain a menu button that opens a floating or hovering navigation menu when clicked. This menu will contain navigation links to different sections of the website, loaded from the admin-managed navigation data (see the additions below). The center section will display the brand's logo or name, positioned precisely in the center regardless of the content on either side. The rightmost section will contain the account section, providing access to Login and Signup for unauthenticated users and the Account page for authenticated users, alongside the search, wishlist and cart icons (D27). On the home page the navbar starts with a transparent background so that it blends naturally with the hero banner beneath it (solid variants are used elsewhere; see D27 and the additions below). Its text, icons, and logo should remain clearly visible against the background. Add subtle hover effects and smooth transitions to interactive elements. The navbar should remain clean and unobtrusive, preserving the visual impact of the main banner.
+
+The hero section will be the primary visual element of the homepage and should immediately establish the brand's identity. It should occupy a significant portion of the initial viewport, ideally using a large, full-width layout with a carefully composed fashion image as the focal point. At the center of the composition, display an aesthetically styled mannequin wearing blue jeans paired with a shirt. The shirt's type, color, fit, and styling are open to creative interpretation, provided the overall outfit looks fashionable, coordinated, and visually striking. The mannequin and outfit should appear realistic, with professional fashion-editorial lighting, a clean composition, and a premium visual finish.
+
+Overlay the heading **"Fashion as a Class"** on the hero image using a bold, elegant, and visually distinctive heading font. Position the text so that it complements the mannequin rather than obstructing the outfit. Typography should be large enough to establish a strong visual identity without overwhelming the image. The hero section should feel like the opening campaign of a fashion label, with a deliberate balance between negative space, typography, and the central subject. Avoid excessive decorative elements, unnecessary text, or multiple competing call-to-action buttons. The overall composition should be impactful, sophisticated, and memorable.
+
+The hero section must be fully responsive, maintaining the prominence of both the heading and the outfit on desktop, tablet, and mobile devices. Adjust image positioning, text placement, typography, and section height according to the screen size rather than simply shrinking the desktop layout.
+
+Following the hero section, introduce an **"Exploring"** section that acts as a dynamic editorial space for discovering new content, trending pieces, fashion stories, and recently published articles. This section should combine the feel of a fashion magazine with the discovery experience of an online fashion brand.
+
+The content will consist of two primary types: **hot or trending articles** and **newly published articles**. Hot articles may include popular fashion stories, style inspiration, outfit combinations, seasonal trends, brand-related stories, or other content that the administrator considers important. Newly published articles will showcase the latest content added to the website.
+
+The selection and arrangement of content should be controlled by the administrator. The admin should be able to choose which articles to feature or promote, whether they are newly published, trending, or otherwise important. The homepage should support a mixture of both types, rather than being restricted to displaying only the newest articles or only the most popular ones. Featured articles should appear according to the administrator's preferences, with the possibility of prioritizing selected content over the normal chronological order.
+
+Each article should have a visually appealing presentation, using an appropriate cover image, article title, and any relevant metadata, such as publication date or category. Optional labels such as "TRENDING," "NEW," or "EDITOR'S PICK" may be displayed when applicable. The layout should resemble a carefully curated editorial feed, with variation in image sizes, spacing, and visual hierarchy where appropriate. Avoid making the section look like a generic grid of blog cards. Instead, create a sophisticated arrangement that encourages visitors to explore the content naturally.
+
+Clicking an article should open its corresponding article details page. The section should be designed so that articles can eventually be fetched dynamically from the backend or database, with the administrator's featured-content preferences determining which articles appear on the homepage and in what order.
+
+The number of articles displayed, their arrangement, and the balance between trending and newly published content may be adjusted according to the available content and the administrator's configuration. The section should remain visually balanced even when only a few articles are available.
+
+The homepage may later incorporate featured products, new arrivals, bestsellers, or selected collections to connect the editorial experience with the shopping experience. However, the exact product card design, displayed information, layout, and interactions will be discussed and specified separately. Do not finalize or overcomplicate the product card component at this stage.
+
+The homepage should be structured in a modular way so that additional sections can be introduced, removed, or rearranged without requiring a complete redesign. The editorial section, hero banner, navbar, and footer should remain independent components wherever practical.
+
+At the bottom of the homepage, include a clean and sophisticated footer that completes the overall design. It should be visually consistent with the rest of the website and may include the brand name or logo, essential navigation links, About Us, Contact Us, customer support, shipping and return information, privacy policy, terms and conditions, and links to the brand's social media profiles.
+
+Include a copyright statement and the current year. The footer should have a well-organized layout, balanced spacing, readable typography, and subtle hover effects on links. On smaller screens, arrange the content into a compact, easy-to-navigate layout without overcrowding the page.
+
+Maintain a consistent design language throughout the homepage, emphasizing premium fashion aesthetics, strong typography, intentional whitespace, high-quality imagery, restrained use of colors, and smooth but subtle transitions. The website should feel distinctive, confident, and editorial rather than overly commercial or cluttered.
+
+Use HTML, CSS, and JavaScript, following a clean and modular structure. Ensure that the layout is fully responsive and accessible, with appropriate semantic HTML, keyboard-friendly navigation, visible focus states, and optimized images. Implement the interactive navbar and article navigation properly. Avoid unnecessary animations, excessive gradients, generic stock-style layouts, and decorative elements that do not contribute to the brand identity.
+
+The final result should be a visually striking homepage that introduces the fashion brand through a powerful hero banner, encourages exploration through an administrator-curated editorial feed, and concludes with a refined footer. Prioritize the overall visual experience and brand identity while keeping the structure flexible enough to accommodate the product sections and other e-commerce functionality that will be defined later.
+
+
+ADDITIONS TO 5.1 HOME  [NEW]  (these apply together with the original text above)
+  - Navbar: per D27 the right zone also holds search, wishlist-with-count and cart-with-count
+    icons next to the account control. The menu button opens an accessible drawer/overlay
+    (focus trap, Escape closes, focus returns to the button). Menu items come from
+    navigation_menus (managed in admin), never hardcoded.
+  - Navbar variants per 3.9: transparent over the hero on the home page only; solid on
+    scroll, when the menu is open, and on every other page.
+  - Hero: the final photograph must be supplied by the owner (see 0.5). Until then, use a
+    neutral token-colored placeholder in development only; the production build must fail a
+    check (npm run check:assets) if the hero images are missing. Use art-directed crops via
+    <picture>, a legibility scrim (--color-hero-scrim), preload + fetchpriority="high".
+    Exactly one call to action at most, and it may be omitted ("Fashion as a Class" is the focus).
+    Heading text and the supporting line are editable in admin (homepage_sections of type hero).
+  - Exploring section data rules: articles have status, publish_at, label
+    (NEW | TRENDING | EDITORS_PICK or none), featured_rank (lower = earlier; null = chronological),
+    cover image with alt text, category name, publication date. The feed = articles with
+    featured_rank first (ascending), then remaining published articles by newest. "Trending"
+    is an admin decision, not an automatic popularity calculation. The layout must stay
+    balanced with 1, 2, 3 or 8 articles.
+  - Every article card links to /articles/<slug> (spec in 5.10). A "View all" link goes to /articles.
+  - Modular sections: the homepage renders an ordered list from homepage_sections
+    (hero, exploring, featured collection, banner, new arrivals, etc.). Each section type is
+    an independent component with a validated config schema. Adding or reordering sections
+    must not require editing other sections.
+  - Announcement bar (optional) above the navbar, controlled from admin.
+  - Footer: columns and links come from navigation_menus (footer menus) and content_pages;
+    seller details from settings (3.11); social links from settings; year is generated in JS.
+
+--------------------------------------------------------------------------------
+5.2  PRODUCT PAGE (original, corrected)
+--------------------------------------------------------------------------------
+
+Create a modern, premium, and fully responsive Product Details page for my own fashion brand's e-commerce website. When a customer clicks on any product from the homepage, category page, search results, or other sections of the website, the dedicated page for that specific product should open dynamically using its unique product ID or URL slug. On large screens, the layout should have two main sections, with a large product image gallery on the left and product details on the right. The image gallery should display multiple images of the product from different angles, with clickable thumbnails, smooth image transitions, navigation arrows, swipe support on mobile, and a single lightbox view with zoom. On the right, display the product name, price, original price and discount percentage if a discount has been configured by the admin, product description, material, fabric, fit, and other relevant details. Include size selection with clearly visible available and unavailable sizes, a size guide, color selection where applicable, stock availability, quantity controls, an Add to Cart button, and a prominent Buy Now button. Customers must select the required size, color, and other necessary variants before purchasing, and the system should prevent adding quantities that exceed available stock. Add wishlist functionality using a heart icon, along with clear feedback when an item is added to the cart or wishlist. Below the main product section, display all other available colors of the same product using small clickable image swatches or thumbnails. Each color option should link to the corresponding product variant or open the same product in the selected color, updating the product images, name if applicable, price, available sizes, and stock information accordingly. Per Decision D04, every color is a variant of the same product; selecting a color updates the ?color= parameter in the URL without a full page reload. Below this, include additional sections for detailed product information, specifications, fabric and care instructions, shipping and return information, customer reviews and ratings, and frequently asked questions where relevant. Also include a Related Products or You May Also Like section displaying similar products to encourage further exploration. Maintain a sophisticated fashion-editorial aesthetic with elegant typography, generous whitespace, high-quality imagery, subtle animations, and a consistent design matching the rest of the website. On mobile devices, stack the content vertically, prioritize product images, and ensure all selectors and buttons remain easy to use. Reuse the existing navbar, footer, product data, shopping cart, wishlist, and authentication systems wherever possible. Fetch product information dynamically from the backend or database rather than hardcoding individual products, and ensure the page works for every product in the catalog using a single reusable template. Use HTML, CSS, and vanilla JavaScript, with clean, modular, maintainable code, demo data only from the labeled seed files (never hardcoded in JavaScript), and a structure that can integrate with the existing e-commerce functionality without duplicating components or creating a separate HTML file for every product.
+
+
+ADDITIONS TO 5.2 PRODUCT PAGE  [NEW]
+  - Color model per D04: color swatches below the main section AND inside the buy box; choosing a
+    color updates ?color=, gallery, size availability, stock text and price without reload.
+    Images belong to a color (with shared images allowed).
+  - Sizes: unavailable sizes are visibly disabled and keyboard-announced. "Add to Cart" and
+    "Buy Now" stay disabled until a size (and color if required) is chosen; show an inline
+    message explaining what is missing. Quantity cannot exceed available stock (re-check on add).
+  - Buy Now starts a single-item checkout session (D11) and never changes the cart.
+  - Gallery: one lightbox with zoom (not separate zoom and fullscreen modes); arrows, thumbnails,
+    swipe, keyboard (arrows/Escape), focus trap, preloading of the next image.
+  - Size guide: opens a modal from the size_guides table (category default, product override).
+  - FAQs: from the faqs table (global, category or product scope); accordion with proper ARIA.
+  - Reviews: read-only list with rating summary on this page, plus a "Write a review" control that
+    appears only when reviewService.canReview() is true (verified purchasers, D16).
+  - Related products: manual picks first, then same-category items; never the same product.
+  - Discount display: original price, current price and discount percentage are computed from the
+    server effective price (sale window), never typed by hand.
+  - SEO: title, meta description, canonical (without ?color unless color has its own images),
+    OG image, Product JSON-LD with offers and availability (Phase 9 injection).
+  - Not found / archived product: friendly 404 state with links back to the category.
+
+--------------------------------------------------------------------------------
+5.3  LOGIN / SIGNUP (original, corrected)
+--------------------------------------------------------------------------------
+
+Create a modern, premium, and fully responsive Login and Signup page for my own fashion brand's e-commerce website. The design should reflect the brand's sophisticated fashion identity, with elegant typography, a minimalist layout, refined colors, subtle animations, and a clean, visually appealing interface consistent with the rest of the website. Include email and password fields for login, and full name, email, password, and confirm password fields for signup. Add show/hide password functionality, a Forgot Password link, a Remember Me checkbox, and options to sign in or sign up using Google. Allow users to switch seamlessly between Login and Signup forms with smooth transitions and subtle animations. Implement proper form validation, including email format checks, password requirements, password strength indicators, matching password confirmation, and clear, user-friendly error and success messages displayed directly within the interface. Include loading states during form submission, prevent duplicate submissions, and ensure all buttons, links, and interactive elements work correctly. Provide a password recovery flow that allows users to request a password reset through their registered email address. Make the page fully responsive across desktop, tablet, and mobile devices, with accessible form labels, keyboard navigation, visible focus states, and touch-friendly controls. If a user is already authenticated, provide an appropriate option to continue to their account or redirect them to the relevant page. Integrate the authentication system with the existing account page, wishlist, shopping cart, checkout, and order management modules so that customer-specific information is associated with the correct account. Use the authentication service defined in this brief (Supabase Auth through authService); if configuration is missing, show the setup-required state without pretending that users have been authenticated or registered. Ensure that Google sign-in uses a properly configured authentication provider rather than a simulated button. Use HTML, CSS, and vanilla JavaScript, keeping the code clean, modular, secure, and easy to maintain. Reuse the website's existing navbar, footer, shared styles, and components wherever appropriate, and provide complete working code for all required files.
+
+
+ADDITIONS TO 5.3 LOGIN / SIGNUP  [NEW]
+  - One template serves /login, /signup and /forgot-password; the mode follows the path.
+  - Remember me uses the storage adapter in D12 (explain in README that the session lifetime
+    is controlled by Supabase settings).
+  - Email confirmation is on: after signup show a "check your inbox" state with a resend button
+    (rate limited). Do not show the user as logged in before confirmation.
+  - CAPTCHA widget on signup, login (after repeated failures is acceptable) and password reset request.
+  - Google sign-in redirects to /auth/callback; configure the provider and redirect URLs in
+    Supabase and Google Cloud; document the exact callback URLs for staging and production.
+  - Same email used with Google and with a password: document how Supabase links accounts and
+    show a clear message if a conflict occurs.
+  - Password policy: minimum length and strength meter; never log or display passwords.
+  - Honor ?next= after login; reject any next value that is not a same-site relative path.
+  - Reset flow pages: /forgot-password (request) -> email -> /reset-password (new password form)
+    -> success state -> login.
+  - Error messages must not reveal whether an email exists (for reset and login).
+
+--------------------------------------------------------------------------------
+5.4  CATEGORY PAGE (original, corrected)
+--------------------------------------------------------------------------------
+
+The page should be reusable for any product category, such as shirts, T-shirts, jeans, lowers, trousers, jackets, or any other clothing category, with the category name, description, and products dynamically updated based on the selected category. At the top, include a breadcrumb navigation (Home > Category > Selected Category), a prominent category title, a short stylish description, and an optional category banner. Below this, display a clean product grid with high-quality product images, product names, prices, discounted prices where applicable, discount percentages, available color options, and wishlist icons. Include functional filters for price range, size, color, fit, and availability, along with sorting options such as featured, newest arrivals, price low to high, price high to low, and bestsellers. Add a product count and a Load More button (see D33). Each product card should have subtle hover animations, an optional alternate image on hover, quick-add-to-cart functionality, and a link to the corresponding product details page. Use a sophisticated fashion-brand aesthetic with elegant typography, balanced spacing, high-quality imagery, a refined color palette, and a minimalist layout that prioritizes the products rather than excessive decorations. Make the page mobile-friendly, with collapsible filters and a responsive product grid. Include proper empty states when no products match the selected filters, and allow users to clear filters easily. Structure the code so that the same category page template can display different categories using a URL parameter or category slug, such as /category/shirts or /category/jeans (one template, see D03), without creating separate HTML files for each category. Keep the category data and product data separate from the presentation, and make the code easy to integrate with my existing navigation menu, product details page, shopping cart, wishlist, and backend database. Use clean, maintainable HTML, CSS, and vanilla JavaScript, and provide the complete working code for all required files. Load products, images, prices, sizes, colors, and stock availability from the data layer; demo products come only from the labeled seed files, never from JavaScript arrays.
+
+
+ADDITIONS TO 5.4 CATEGORY PAGE  [NEW]
+  - The same listing module powers /shop, /category/:slug, /collections/:slug and /search.
+  - Filters per D28 (price, size, color, fit, availability) with counts where cheap; the filter
+    state, sort and page are stored in the query string. Collapsible filter drawer on mobile.
+  - Sort options: featured (admin order), newest, price low-high, price high-low, bestsellers
+    (computed from paid order items).
+  - "Load more" per D33 with ?page=; product count shown ("24 of 112").
+  - Quick add: opens a compact size/color chooser (popover or sheet) because a size is required;
+    it never adds an unspecified variant.
+  - Alternate image on hover only on hover-capable devices; never required to see the product.
+  - Breadcrumb: Home > Category > (Subcategory). Banner and description come from the category row.
+  - Empty state offers "Clear filters" and links to related categories.
+
+--------------------------------------------------------------------------------
+5.5  CART (original, corrected)
+--------------------------------------------------------------------------------
+
+Create a modern, premium, and fully responsive Shopping Cart page for my own fashion brand's e-commerce website using HTML, CSS, and JavaScript. The design should match a stylish, minimalist fashion brand aesthetic with elegant typography, clean spacing, high-quality product images, subtle animations, and a refined color palette. Display all products added to the cart, including product images, product names, selected sizes, colors, individual prices, discounted prices where applicable, quantity controls, and remove-item buttons. Allow users to increase or decrease quantities, remove products, and see the cart update dynamically without refreshing the page. Display an order summary with subtotal, discounts, coupon code input, shipping charges, estimated taxes if applicable, and the final total. Include a functional Apply Coupon feature with validation and clear success or error messages. Add a prominent Proceed to Checkout button that navigates to the checkout page, along with a Continue Shopping link that returns to the shop page. If a product becomes unavailable or its stock limit is exceeded, display an appropriate message and prevent the user from ordering more than the available quantity. Include a visually appealing empty cart state with a shopping bag illustration or image, a message encouraging users to explore the collection, and a Start Shopping button. Make the layout responsive, with a two-column design on desktop and a clean, mobile-friendly layout on smaller screens. Persist the guest cart in localStorage as variant IDs and quantities only (never prices), and synchronize signed-in customers' carts through cartService and the database (D11), so cart items remain available after refreshing the page. Ensure that the cart can receive products from the product details page and category page, and that selected sizes, colors, quantities, and prices are preserved correctly. Recalculate all totals whenever the cart changes, validate coupon discounts, and never trust client-side prices or discounts (all totals come from the server-side quote_cart function). Use semantic HTML5, modern CSS3, and vanilla JavaScript, with clean, maintainable code. Provide the complete working code for all required files; demo products come only from the labeled seed files. Do not implement a fake checkout or payment process; the Proceed to Checkout button should connect to the actual checkout page when available.
+
+
+ADDITIONS TO 5.5 CART  [NEW]
+  - The cart stores only variant_id and quantity (guest: localStorage; signed in: database via
+    cartService). All displayed prices, discounts, shipping estimates, taxes and totals come from
+    quote_cart (3.4). Never persist or trust a price in localStorage.
+  - If an item's price changed, stock dropped or the product was unpublished since it was added,
+    show a clear inline notice on that line and block checkout until resolved.
+  - Coupon box validates through the server (rate limited); success/error messages use the
+    COUPON_* error codes mapped to friendly text. Only one coupon at a time.
+  - Shipping and tax lines show "calculated at checkout" until a PIN code is known; the optional
+    PIN-check field in the cart uses the serviceability table.
+  - Guest-to-account merge follows D11 and shows a one-time toast if quantities were capped.
+  - "Proceed to checkout" goes to /checkout; "Continue shopping" goes to /shop.
+  - The empty-cart illustration is a token-colored inline SVG (no external image dependency).
+
+--------------------------------------------------------------------------------
+5.6  ACCOUNT PAGE (original, corrected)
+--------------------------------------------------------------------------------
+
+Create a modern, premium, and fully responsive My Account page for my own fashion brand's e-commerce website using HTML, CSS, and JavaScript. The design should match the website's existing visual identity, with elegant typography, a minimalist layout, refined colors, subtle animations, and consistent styling across all pages. Create a customer account dashboard with a sidebar navigation menu containing Overview, Profile Information, My Orders, Saved Addresses, Wishlist, Returns, Support Requests, Account Settings, and Logout. The main dashboard should display a personalized welcome message, customer name, email address, account summary, recent orders, and quick links to important account features. In the Profile Information section, allow customers to view and edit their full name, email address, phone number, date of birth, and profile picture where supported. In the My Orders section, display order IDs, order dates, product images, purchased items, order totals, and order statuses such as Processing, Shipped, Delivered, and Cancelled, with options to view order details and track shipments where available. In Saved Addresses, allow users to add, edit, delete, and select delivery addresses, including full name, phone number, house or street address, city, state, postal code, and an option to mark a default address. Include a Wishlist section that displays saved products with images, prices, selected variants where relevant, and options to remove products or add them to the cart. In Account Settings, provide options to change passwords, update communication preferences, and manage account details, with appropriate validation and confirmation messages. Implement a secure Logout function that ends the user's authenticated session and redirects them to the appropriate page. Ensure the account page displays real customer-specific information based on the currently authenticated user rather than hardcoded sample details. If the user is not logged in, redirect them to the login page or display a clear login prompt. Show only the authenticated customer's real data; no hardcoded sample customer data may appear in the production code path. Structure the code so it can integrate with my existing login/signup system, product catalog, wishlist, shopping cart, checkout, and order management modules. Use the backend and database defined in this brief; if configuration is missing, show the setup-required state without pretending that profile changes, orders, or addresses have been permanently saved. Make the page fully responsive, with a collapsible sidebar on mobile, accessible forms, loading states, empty states for customers with no orders or saved addresses, and clear success and error messages. Use clean, maintainable HTML5, CSS3, and vanilla JavaScript, and provide the complete working code for all required files while reusing the website's existing navbar, footer, and shared styles wherever possible.
+
+
+ADDITIONS TO 5.6 ACCOUNT  [NEW]
+  - Sidebar sections (final list): Overview, Profile, Orders, Addresses, Wishlist, Returns,
+    Support requests, Settings, Logout.
+  - Orders: list with the customer-facing status labels (3.3); order detail page shows items
+    (snapshots), address, payment status, timeline from order_events, tracking details,
+    "Download invoice" (printable invoice page), and eligible actions: Cancel (before packed),
+    Request cancellation (packed, not shipped), Request return/refund (within the return window
+    after delivery, items eligible).
+  - Returns and Support sections list the customer's own requests with status and message history
+    (internal staff notes are never returned by the API).
+  - Profile avatar uses the private avatars bucket and signed URLs.
+  - Settings: change password (requires recent login), communication preferences, request account
+    deletion (D34) with a clear explanation of what is retained.
+  - Unauthenticated visitors are redirected to /login?next=...; private content is not rendered
+    until the session is confirmed.
+  - No hardcoded sample customer data anywhere in the production code path.
+
+--------------------------------------------------------------------------------
+5.7  WISHLIST PAGE (original, corrected)
+--------------------------------------------------------------------------------
+
+Create a modern, premium, and fully responsive Wishlist page for my own fashion brand's e-commerce website using HTML, CSS, and JavaScript. The design should match the website's existing visual identity, with elegant typography, a minimalist layout, refined colors, high-quality product photography, and subtle hover animations. Display all products saved by the currently logged-in customer in an attractive, responsive product grid. Each product card should include the product image, product name, current price, original price and discount percentage where applicable, available colors, stock availability, and a heart icon to remove the product from the wishlist. Include functional Add to Cart and View Product buttons, allowing customers to move items to their shopping cart or navigate to the corresponding product details page. If a product has multiple sizes or colors, allow the customer to select the required variant before adding it to the cart, and preserve the selected variant correctly. Add sorting options such as recently added, price low to high, and price high to low, along with filters for category, price, and availability if appropriate. Display the total number of saved products and provide an option to remove all items from the wishlist, with a confirmation prompt before clearing everything. When a product is added to the cart, update the cart count immediately and provide clear visual feedback without unnecessarily refreshing the page. Create an attractive empty wishlist state with a suitable illustration, a message encouraging customers to discover their favorite styles, and a Continue Shopping button that navigates to the shop or category page. Make the page fully responsive, with a well-organized grid on desktop and mobile-friendly product cards on smaller screens. Ensure the wishlist is connected to the existing product catalog, shopping cart, product details, and account modules. Use the currently authenticated customer's wishlist rather than displaying hardcoded products. Guests' wishlists persist in localStorage and merge into the account on login (D11); signed-in users' wishlists are stored in the database and synchronize across devices. Handle unavailable or deleted products gracefully, prevent duplicate wishlist entries, and ensure that removing an item updates the interface immediately. Use semantic HTML5, modern CSS3, and vanilla JavaScript, reusing the website's existing navbar, footer, shared styles, and product card components wherever possible. Provide complete, clean, maintainable code for all required files, with demo data only from the labeled seed files and no fake claims that data has been saved to a backend when no backend is connected.
+
+
+ADDITIONS TO 5.7 WISHLIST  [NEW]
+  - Wishlist items are product-level with an optional preferred color/variant. Moving to cart
+    requires choosing size (and color) when not already specified; the chooser is shared with
+    the category quick-add component.
+  - Guests can use the heart; their list is stored locally (D11) and merged on login; duplicates
+    are prevented by (product_id, variant_id) uniqueness.
+  - Unavailable, unpublished or deleted products show a clear "no longer available" card with a
+    remove action; they never break the page.
+  - Cross-device sync for signed-in users uses the database; the wishlist count in the navbar
+    updates immediately through the event bus.
+
+--------------------------------------------------------------------------------
+5.8  CHECKOUT (original, corrected)
+--------------------------------------------------------------------------------
+
+Create a modern, premium, and fully functional Checkout page for my own fashion brand's e-commerce website using HTML, CSS, and JavaScript. The design should match the existing website's visual identity, with elegant typography, a clean and minimalist layout, refined colors, subtle transitions, and a smooth, trustworthy checkout experience across desktop, tablet, and mobile devices. The checkout page should be integrated with the existing shopping cart, authentication system, product catalog, inventory, and order management modules rather than operating as an isolated page. When a customer clicks Proceed to Checkout from the cart, open the checkout page with all selected products, images, sizes, colors, quantities, prices, discounts, and applicable promotional offers automatically populated from the cart. Organize the page into clearly defined sections, including customer information, delivery address, shipping method, payment method, order summary, coupon and discount application, and final order placement. If the customer is logged in, automatically populate their saved name, email, phone number, and saved addresses where available, while allowing them to edit the information or add a new address. If the customer is not logged in, allow guest checkout with the necessary contact and delivery information, while optionally offering account creation without forcing registration. The delivery address form should include full name, email, phone number, house or flat number, street or locality, landmark where applicable, city, state, postal code, and country (fixed to India in v1, D06). Implement proper validation for all required fields, email addresses, phone numbers, and postal codes, with clear inline error messages and preservation of entered information when validation fails. Allow customers to save addresses to their accounts when authenticated, select a default address, and choose from previously saved addresses. Include shipping options such as standard and express delivery where supported, displaying the corresponding charges and estimated delivery dates based on actual shipping rules. Shipping availability, delivery estimates, and charges should be configurable and should not be fabricated when real data is unavailable. Provide a functional coupon code field with an Apply button, validation of coupon eligibility, expiry dates, minimum order values, applicable product categories, and discount limits. Display the discount and updated totals immediately after successful validation, and show clear error messages for invalid, expired, or ineligible coupons. The order summary should display each product's thumbnail, name, selected size, selected color, quantity, unit price, discounted price where applicable, item subtotal, applied discounts, shipping charges, taxes where applicable, and the final payable amount. All totals must be recalculated accurately whenever products, quantities, shipping methods, or coupons change. Clearly distinguish the original total from the discounted total and prevent customers from ordering quantities beyond available stock. Offer two payment choices (D08): Pay Online through the Razorpay hosted checkout, which itself presents UPI, cards, net banking, and wallets, and Cash on Delivery where enabled. Do not build custom per-method payment forms. Payment options should be configurable rather than displaying unsupported methods. For online payments, integrate with a legitimate payment gateway such as Razorpay or another configured provider, including secure payment initiation, payment status verification, failure handling, retry functionality, and appropriate success and cancellation flows. Never collect or store raw card numbers, CVVs, UPI PINs, or other sensitive payment credentials directly in the website database; use the payment provider's secure interface. If Cash on Delivery is enabled, display any applicable COD charges and require confirmation before placing the order. Include a checkbox for accepting the terms and conditions and provide links to the shipping, cancellation, return, refund, privacy, and terms policies. Add a clear Place Order or Pay Now button that remains disabled until required fields are valid and all necessary selections have been completed. During order submission, display a loading state, prevent duplicate submissions, and provide meaningful feedback for successful orders, payment failures, stock conflicts, and server errors. After a successful order, redirect the customer to a dedicated Order Confirmation page displaying the order number, payment status, order summary, delivery address, estimated delivery information when available, and links to view the order, track delivery, or continue shopping. The checkout system must create orders in the backend, reserve or update inventory safely, and verify payment status server-side before marking online payments as successful. Do not treat a payment initiation response or a client-side success message as proof of payment. Handle failed payments, interrupted sessions, repeated requests, expired carts, unavailable products, and inventory changes gracefully, without creating duplicate orders or incorrectly charging customers. Ensure that the checkout page supports both authenticated and guest customers, preserves the cart when payment fails, and clears purchased items only after the order has been successfully confirmed according to the backend's order and payment workflow. Implement security-conscious handling of customer information, server-side validation of prices and discounts, secure order creation, and appropriate protection against unauthorized access to customer orders. Include responsive layouts, accessible form labels, keyboard navigation, clear focus states, progress indicators where useful, and a mobile-friendly order summary that can expand or collapse without hiding essential information. Reuse the existing navbar, footer, product data, cart logic, account system, and shared styling wherever possible. Use HTML5, CSS3, and vanilla JavaScript for the frontend, with the existing backend and database if configured. If the backend or payment gateway has not yet been configured, clearly separate the frontend interface from the required server-side functionality, identify the necessary configuration and API endpoints, and avoid simulating successful payments, orders, inventory updates, or coupon validation as if they were real. Provide complete, organized, maintainable code for all required files and explain how to configure the backend, shipping rules, payment gateway, environment variables, and order confirmation flow so the checkout can function as a real production-ready e-commerce system.
+
+
+ADDITIONS TO 5.8 CHECKOUT  [NEW]
+  - Entry points: from the cart, or Buy Now (single-item session). The page loads lines from the
+    cart or session, then calls quote_cart; it never trusts stored prices.
+  - Guest checkout needs email + phone; offer optional account creation after the order.
+  - PIN code check validates against serviceable_pincodes and drives shipping options, charges and
+    delivery estimates from shipping_rates. If a PIN is not serviceable, say so and block order creation.
+  - Payment choices per D08: "Pay online" and "Cash on Delivery" (shown only if enabled and the PIN/
+    order qualifies; COD charge shown before confirmation; COD requires an explicit confirm step).
+  - Reservation: creating the order reserves stock for the configured time; show a countdown and
+    handle expiry gracefully (release, message, return to cart).
+  - Sequence for online payment: validate form -> create order (idempotency key) -> server creates
+    Razorpay order -> open hosted checkout -> on completion call verify-payment -> redirect to
+    confirmation only after the server reports the real status (paid / pending / failed).
+    The webhook is the backup source of truth; the confirmation page polls the order status
+    if payment is still pending.
+  - Failure handling: payment failed -> keep cart, keep order pending_payment, offer retry;
+    stock conflict -> explain which lines changed; session expiry -> preserve entered form data.
+  - Terms/policies checkbox links to /pages/<slug> policy pages. Place Order stays disabled until
+    the form is valid and a payment method is chosen.
+  - After success: order confirmation page; order confirmation email queued; cart cleared only
+    after backend confirmation.
+  - Mobile: collapsible order summary that always shows the total.
+
+--------------------------------------------------------------------------------
+5.9  ADMIN PAGES
+--------------------------------------------------------------------------------
+
+The admin panel is specified in PART 7. Phase 7-8 in PART 4 build it.
+
+--------------------------------------------------------------------------------
+5.10  NEW PAGE SPECIFICATIONS  [NEW]  (these pages had no specification before)
+All of them reuse the shared shell, navbar, footer, components and tokens, load real data,
+and include loading/empty/error states.
+
+5.10.1 SHOP (/shop)
+  All published products using the shared listing module (5.4). Title "Shop", optional intro text
+  from settings, same filters/sorting/pagination as category pages.
+
+5.10.2 SEARCH (/search?q=)
+  Navbar search icon opens an overlay with a text field and (optionally) live suggestions
+  (debounced, cancelable). Submitting goes to /search?q=, which uses the listing module with the
+  query in the URL. Zero results state suggests popular categories and offers "clear filters".
+  Queries are escaped when echoed back ("Results for ...").
+
+5.10.3 COLLECTION PAGES (/collections/:slug, plus /new-arrivals, /sale, /trending, /featured)
+  Same listing module with collection title, description, banner image. Auto collections
+  (new arrivals, sale) are computed per D15.
+
+5.10.4 ARTICLES INDEX (/articles) AND ARTICLE DETAIL (/articles/:slug)
+  Index: editorial layout (not a uniform blog grid) with featured items first, labels, dates,
+  category filter, load more.
+  Detail: cover image, title, label, date, category, estimated reading time, Markdown body
+  rendered through the sanitizing pipeline (D14), optional "Shop this story" block that lists
+  products linked to the article (admin picks products), previous/next or related articles, share
+  links using the Web Share API with a copy-link fallback, canonical + OG tags. Unpublished,
+  scheduled-for-future and archived articles return 404 to the public.
+
+5.10.5 CONTENT PAGES (/pages/:slug)
+  One template for About, Shipping, Returns, Privacy, Terms, and similar pages from content_pages.
+  Markdown sanitized as in D14, table of contents for long pages, last-updated date.
+  Seeded text is marked "TEMPLATE - REVIEW BEFORE LAUNCH".
+
+5.10.6 CONTACT / SUPPORT (/contact)
+  Form: name, email, phone (optional), request type (the list in PART 7 section 7), related
+  order number (optional; signed-in users pick from their orders), message, optional attachment
+  (support-files bucket), CAPTCHA. Shows a success state with a reference ID. Rate limited. Also
+  shows store contact details and business hours from settings.
+
+5.10.7 ORDER CONFIRMATION (/order-confirmation/:orderNumber)
+  Shows real data only: order number, payment status (paid / pending / failed / COD), items,
+  totals, delivery address, estimated delivery range, links to view order, track order and continue
+  shopping. Access: the signed-in owner, or a valid guest access token in the URL. If payment is
+  still pending, display a pending state that polls and then updates.
+
+5.10.8 GUEST ORDER LOOKUP (/track-order)
+  Order number + email (+ CAPTCHA), rate limited, returns a read-only status and tracking view
+  without exposing more than necessary.
+
+5.10.9 CUSTOMER ORDER DETAIL, TRACKING AND INVOICE (inside /account/orders/:id)
+  See 5.6 additions. The invoice view is a print-optimized page generated from the order snapshot.
+
+5.10.10 RETURN / CANCELLATION REQUEST FLOW (inside the order detail)
+  Step 1: choose items and quantities that are eligible. Step 2: reason (from a configurable list)
+  and comments. Step 3: optional photos (return-evidence bucket). Step 4: review and submit.
+  Eligibility is calculated on the server from delivered_at and the return window setting;
+  the browser only displays it. After submission the request appears in Account > Returns and in
+  the admin Returns queue.
+
+5.10.11 REVIEW SUBMISSION
+  Reached from the product page or from a delivered order. Rating (1-5), title (optional), text,
+  character limit, verified-purchase badge. After submit: "Your review is awaiting moderation".
+
+5.10.12 404 AND SETUP-REQUIRED SCREENS
+  404: friendly message, search box, links to categories. Setup-required: lists missing public
+  configuration variable NAMES for developers (shown only when configuration is invalid; production
+  builds with valid config never show it).
+
+5.10.13 COOKIE / CONSENT (conditional)
+  Not built unless analytics or other non-essential cookies are added (D24). If added, show a
+  consent banner before any non-essential script loads.
+
+================================================================================
+PART 6  -  BASE BACKEND MASTER PROMPT  (original, corrected)
+================================================================================
+NOTES FOR THIS PART
+  1. Apply this master prompt ONE PHASE AT A TIME (PART 4). Wherever it says "the complete
+     application", read "complete for the current phase".
+  2. Public environment variables use the VITE_ prefix (3.1). Server secrets never do.
+  3. Allowed dependencies are listed in D02; the "no unnecessary dependencies" rule applies to
+     everything else.
+  4. Page specifications are in PART 5, not in an attached file.
+  5. Demo data exists only in labeled seed files (D23).
+------------------------------------------------------------------------------
+# MASTER PROMPT — BUILD THE COMPLETE SMART FASHION E-COMMERCE WEBSITE
+
+I want you to build my complete e-commerce website, **Smart Fashion**, an independent men's fashion brand. Use the page specifications in PART 5 of this brief (together with PARTS 1-3) as the functional and design requirements for the website.
+
+I do not want an isolated frontend, a collection of disconnected pages, a tutorial, pseudocode, or sample snippets. I want the **complete, integrated application with all source files, database structure, authentication, storage, business logic, and backend integration implemented**. Use placeholders only for credentials, project-specific settings, and third-party configuration that I must supply myself.
+
+My primary backend will be Supabase. However, the application must be designed so that I can replace Supabase with another backend service later without rewriting the frontend or the entire application.
+
+## 1. First inspect the existing project
+
+Before writing code:
+
+- Inspect all existing project files, folders, pages, stylesheets, scripts, dependencies, and configurations.
+- Read this entire brief (PARTS 0-9) and use its requirements for the relevant pages.
+- Preserve useful existing code and functionality instead of unnecessarily replacing everything.
+- Identify the current architecture, existing design decisions, broken features, missing modules, and integration points.
+- Create a clear implementation plan and file structure.
+- Then implement the application directly in the project workspace if your environment supports file editing.
+
+Do not stop after presenting the plan. Implement, integrate and test the CURRENT PHASE (PART 4), then stop and report against that phase's acceptance checks.
+
+If an essential requirement is ambiguous, make a reasonable, documented decision consistent with the existing project rather than repeatedly asking me questions.
+
+## 2. Technology stack
+
+Use the following stack unless the existing project has a good reason to retain a different setup:
+
+- Frontend: HTML5, CSS3, and vanilla JavaScript using ES modules, built and served with Vite in multi-page mode (D01).
+- Backend: Supabase.
+- Database: Supabase PostgreSQL.
+- Authentication: Supabase Auth.
+- Product images and user-uploaded files: Supabase Storage.
+- Privileged server-side operations: Supabase Edge Functions and PostgreSQL functions/RPCs where appropriate.
+- Version control: Git-compatible project structure.
+- Deployment compatibility: Make the frontend suitable for deployment on Netlify or a similar static hosting service, with server-side functions deployed separately where required.
+
+Keep the implementation maintainable, modular, responsive, and suitable for further development by a student developer.
+
+Do not introduce an unnecessary framework, complicated architecture, or excessive dependencies.
+
+## 3. CRITICAL ARCHITECTURE REQUIREMENT: BACKEND INDEPENDENCE
+
+This is one of the most important requirements of the entire project.
+
+**Do not couple the frontend directly to Supabase. Build a backend-independent application architecture with a replaceable backend adapter.**
+
+I want the application organized into clearly separated layers:
+
+1. **Presentation layer:** HTML, CSS, UI components, pages, navigation, forms, product cards, and visual interactions.
+2. **Application/service layer:** Business workflows such as authentication, product browsing, cart operations, wishlist management, checkout, and order management.
+3. **Repository/data-access layer:** A consistent interface for reading and writing application data.
+4. **Backend adapter layer:** The implementation specific to Supabase.
+5. **Server-side business logic:** Secure operations requiring trusted execution, database transactions, payment verification, inventory updates, or privileged credentials.
+
+Use a structure conceptually similar to:
+
+- `src/config/` — application and environment configuration.
+- `src/core/` — shared utilities, errors, validation, and common types or data contracts.
+- `src/services/` — application-level business services.
+- `src/repositories/` — stable data-access interfaces.
+- `src/adapters/backend/` — the Supabase-specific implementation.
+- `src/adapters/storage/` — file-storage interface and Supabase implementation.
+- `src/adapters/payments/` — payment-provider interface and configured payment implementation.
+- `src/components/` — reusable UI components.
+- `src/pages/` — page-specific logic.
+- `src/styles/` — shared and page-specific styling.
+- `supabase/migrations/` — version-controlled database migrations.
+- `supabase/functions/` — Edge Functions for trusted server-side operations.
+- `tests/` — automated tests where practical.
+
+Adapt these paths to the actual project instead of blindly creating duplicate folders.
+
+### Define stable interfaces
+
+Create backend-independent interfaces or contracts for at least:
+
+- Authentication and user sessions.
+- User profiles.
+- Products and product variants.
+- Categories and collections.
+- Product images and file storage.
+- Search, filtering, sorting, and pagination.
+- Shopping cart.
+- Wishlist.
+- Saved addresses.
+- Coupons and promotions.
+- Inventory and stock availability.
+- Orders and order details.
+- Payment processing.
+- Reviews and ratings.
+- Editorial articles and homepage content.
+- Admin operations.
+
+The frontend must call application services or repositories, never scattered Supabase queries.
+
+For example, a product page should request products through a stable method such as `productService.getProductBySlug(slug)`. It should not contain a direct Supabase query.
+
+Similarly, authentication pages should call `authService.signIn()`, `authService.signUp()`, and `authService.signOut()`, rather than directly invoking Supabase methods.
+
+These are architectural examples; implement the actual interfaces consistently across the application.
+
+### Make backend replacement practical
+
+- Define clear contracts for every backend-dependent operation.
+- Implement those contracts using Supabase in a separate adapter.
+- Select the active backend through centralized configuration.
+- Keep Supabase-specific imports and SDK calls confined to the adapter and its necessary server-side integrations.
+- Keep page components, shared components, and application services independent of the Supabase SDK.
+- Use a consistent application-level data model and error format regardless of backend.
+- Translate backend-specific responses and errors into the application's standard format.
+- Avoid leaking Supabase table names, query syntax, session formats, or response objects into the UI.
+- Make storage and payment integrations replaceable through similar interfaces.
+- Document the exact files and steps that would need changing to migrate to another backend.
+
+Do not create a fake generic interface that merely renames Supabase functions. The abstraction must be genuinely usable by another implementation.
+
+If I later switch to Firebase, Appwrite, or my own REST API, I should primarily need a new backend adapter, any provider-specific server functions, configuration changes, and a migration of the database and files. I should not have to rewrite my product pages, cart UI, checkout UI, or other presentation components.
+
+Do not promise that a backend switch requires literally zero changes: explain any unavoidable schema migration, authentication migration, storage migration, and provider-specific configuration.
+
+## 4. Supabase integration and configuration
+
+Set up the Supabase integration structurally throughout the application.
+
+Create all necessary files, including:
+
+- Supabase client initialization inside the appropriate adapter.
+- Centralized configuration and environment-variable loading.
+- An `.env.example` file containing every required variable with clearly marked placeholder values.
+- Database schema and migration files.
+- Row Level Security (RLS) policies.
+- Database indexes and constraints.
+- Required SQL functions and triggers.
+- Storage bucket setup instructions and appropriate storage policies.
+- Edge Functions for trusted operations.
+- Authentication callback and password-reset flows.
+- Setup documentation explaining how to connect my own Supabase project.
+
+Use clearly marked placeholders such as:
+
+- `VITE_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL`
+- `VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY`
+- `VITE_STORAGE_PUBLIC_BUCKET=product-images` (the other buckets are defined in section 3.6)
+- `PAYMENT_PROVIDER=razorpay`
+- `VITE_RAZORPAY_KEY_ID=YOUR_RAZORPAY_KEY_ID` (public key id only)
+- `RAZORPAY_KEY_SECRET=SET_ONLY_AS_A_SERVER_SIDE_SECRET`
+- `VITE_SITE_URL=YOUR_WEBSITE_URL`
+
+Use the actual variable names appropriate for the selected SDK and deployment environment. Do not assume every listed payment variable is required if a different payment provider is selected.
+
+Keep all secrets and project-specific values centralized. Never invent real credentials, expose private keys, or hardcode secrets throughout the codebase.
+
+**Never expose the Supabase service-role key or any privileged secret in frontend JavaScript, public environment variables, HTML, or a committed configuration file.** Store privileged secrets only in an appropriate server-side secret manager or Edge Function environment.
+
+Use the public client key only with properly configured RLS and permissions.
+
+Clearly document which placeholders I must fill in, where each value comes from, and where it must be configured.
+
+## 5. Database design
+
+Design a proper relational PostgreSQL schema based on the complete application requirements.
+
+Include the tables and relationships needed for:
+
+- Customer profiles.
+- Roles and administrative permissions.
+- Categories.
+- Products.
+- Product images.
+- Product variants, sizes, colors, and SKU identifiers.
+- Inventory and stock.
+- Carts and cart items for authenticated users (guest carts stay in localStorage as variant IDs and quantities).
+- Wishlists and wishlist items.
+- Saved addresses.
+- Coupons and promotion rules.
+- Orders and order items.
+- Payments and payment attempts.
+- Shipping and order tracking information.
+- Product reviews and ratings.
+- Editorial articles and homepage content.
+- Any additional entities required by the implementation.
+
+Normalize the schema where appropriate, use foreign keys and constraints, add timestamps and useful indexes, and establish a clear strategy for product variants and stock.
+
+Store order-item snapshots of relevant product information and prices so historical orders remain accurate if a product is later edited.
+
+Use database migrations so I can create or update the schema reproducibly. Do not require me to manually invent missing tables or guess how the application expects them to be structured.
+
+Provide optional, clearly labeled seed data for testing the interface. Demo data must not be confused with real orders, payments, or customer records.
+
+## 6. Security and access control
+
+Security must be implemented, not merely described.
+
+- Enable RLS on tables containing customer or sensitive business data.
+- Customers must only access their own private profile data, addresses, wishlist, cart, and orders.
+- Public visitors may read only intentionally public product, category, article, and review data.
+- Only authorized administrators may create, edit, publish, or delete products, categories, editorial content, and other administrative resources.
+- Do not trust a user-supplied role, user ID, price, discount, stock count, payment status, or order total.
+- Enforce permissions on the backend and database, not only by hiding buttons in the frontend.
+- Validate inputs on both the client and trusted server-side paths.
+- Prevent unauthorized access to another customer's order or address by changing an ID in a URL or request.
+- Protect administrative actions, file uploads, and sensitive operations.
+- Use safe rendering practices to prevent cross-site scripting.
+- Never store passwords directly or implement custom password storage.
+- Use secure session handling appropriate to the chosen architecture.
+- Include sensible error handling without exposing secrets or internal stack traces.
+
+If the application has an admin dashboard, explain how the first administrator is securely provisioned. Never allow a visitor to grant themselves administrative privileges through public signup or an editable profile field.
+
+## 7. Build every page and feature in `projectsf.txt`
+
+Implement all the pages described in the attached specification, including their shared functionality and actual integration with one another.
+
+### Home page
+
+Follow the specified premium, minimalist men's fashion editorial design. Include the transparent navigation bar, menu, centered brand identity, account controls, the hero section with the heading **“Fashion as a Class”**, and the specified fashion imagery featuring a mannequin wearing blue jeans and a shirt.
+
+Implement the editorial “Exploring” section using content that can be curated by an authorized administrator. Include the shared footer and responsive behavior.
+
+### Product details
+
+Create one reusable, data-driven product page that works for every product in the catalog. Include the product gallery, thumbnails, zoom or full-screen view, pricing, discounts, descriptions, material and care information, sizes, colors, stock availability, quantity controls, size guide, wishlist, add-to-cart and buy-now actions, reviews, FAQs, related products, and appropriate variant navigation.
+
+Load real product data through the application layer. Do not create a separate hardcoded page for every product.
+
+### Login and signup
+
+Implement email/password authentication, signup, login, full name, password confirmation, show/hide password, remember-me behavior where appropriate, Google sign-in, password recovery, validation, loading states, clear errors, and logout.
+
+Use Supabase Auth through the backend adapter. Include the required provider configuration instructions and callback URLs. Never simulate a successful login when authentication fails.
+
+### Category and collection pages
+
+Use reusable category templates for shirts, T-shirts, jeans, lowers, trousers, jackets, and other categories.
+
+Implement product grids, filters, sorting, product counts, pagination or load more, quick add, empty states, and shareable category URLs. Load categories and products dynamically from the data layer.
+
+### Shopping cart
+
+Support adding products from category and product pages, variant selection, quantity changes, removal, coupon application, subtotal, discounts, shipping, taxes when applicable, and order totals.
+
+Persist cart data appropriately and restore it after refreshes. Synchronize authenticated customers' carts where supported, and handle guest carts and login transitions coherently.
+
+Do not trust cart prices or coupon calculations during checkout. Recalculate authoritative totals on the backend.
+
+### Customer account
+
+Implement profile information, editable customer details, profile image upload where supported, saved addresses, order history, order details, shipment tracking where available, wishlist access, account settings, and logout.
+
+All private information must belong to the currently authenticated customer. Do not use hardcoded personal information as if it were the customer's real data.
+
+### Wishlist
+
+Implement a persistent wishlist, duplicate prevention, removal, clear-all confirmation, sorting, relevant filters, variant selection, add-to-cart, view-product actions, stock information, and an appropriate empty state.
+
+Synchronize it with the customer's account and other application modules.
+
+### Checkout and order confirmation
+
+Implement a real checkout workflow integrated with the cart, customer authentication, guest checkout, saved addresses, shipping, coupon validation, inventory, payment processing, and order management.
+
+Include the necessary server-side logic for:
+
+- Authoritative product prices and discount calculations.
+- Stock checks and safe inventory updates.
+- Secure order creation.
+- Payment initiation and server-side verification.
+- Payment webhook handling where supported.
+- Duplicate-request protection and idempotency.
+- Failed, interrupted, and repeated payment attempts.
+- Order confirmation and accurate order status.
+- Preserving the cart when payment fails.
+- Clearing purchased cart items only at the correct point in the confirmed order workflow.
+
+Support a configurable payment provider such as Razorpay when selected and configured. Keep the payment provider behind its own adapter or service interface.
+
+Never mark an order as paid based solely on a frontend redirect or client-side success message. Do not simulate successful payments or orders. If credentials or provider configuration are missing, clearly report that setup is incomplete and provide instructions for completing it.
+
+Create a dedicated order-confirmation page that displays real order information and the appropriate payment status.
+
+## 8. Admin dashboard and content management
+
+Create an appropriately secured administrative interface for managing the application.
+
+At minimum, provide the administrative functionality needed to manage:
+
+- Products, descriptions, pricing, discounts, images, and product variants.
+- Categories and stock.
+- Featured products and homepage content.
+- Editorial articles shown in the “Exploring” section.
+- Orders and order statuses.
+- Coupons and promotions.
+- Reviews and moderation, where appropriate.
+
+Only authorized administrators may use these functions. Store administrative content in the backend so that changes appear on the public website without editing frontend source code.
+
+If an administrative capability requires additional configuration, implement its underlying structure and document the remaining configuration explicitly.
+
+## 9. Shared functionality and integration
+
+The website must behave as one coherent application, not a collection of pages that happen to share a design.
+
+Implement reusable components and shared logic for:
+
+- Navigation, mobile menu, footer, and breadcrumbs.
+- Authentication state and protected routes or pages.
+- Product cards and product galleries.
+- Price and discount display.
+- Size and color selectors.
+- Cart count and wishlist count.
+- Toasts, confirmations, form validation, loading indicators, and error states.
+- Search and product discovery.
+- API/repository error handling.
+- Pagination and empty states.
+
+Ensure every relevant button and link performs its intended action. Product pages, categories, cart, wishlist, account, checkout, and order confirmation must exchange data correctly through the same application services.
+
+Use real backend data when configured. If configuration is missing, display a clear setup or error state instead of pretending that a database operation succeeded.
+
+## 10. UI and design quality
+
+Follow the visual direction and page-specific requirements in `projectsf.txt`.
+
+Maintain a consistent, premium, minimalist fashion identity with elegant typography, intentional spacing, high-quality imagery, restrained colors, refined product cards, and subtle animations.
+
+Requirements:
+
+- Fully responsive desktop, tablet, and mobile layouts.
+- Accessible semantic HTML.
+- Correct labels and keyboard navigation.
+- Visible focus states and appropriate contrast.
+- Touch-friendly mobile controls.
+- Meaningful loading, error, success, and empty states.
+- Useful image alt text and appropriate image sizing.
+- No broken images, dead links, nonfunctional buttons, or placeholder pages presented as finished features.
+- Reuse existing design assets and components when suitable.
+
+Do not replace the specified visual direction with a generic e-commerce template.
+
+## 11. Environment configuration and deployment
+
+Provide:
+
+- `.env.example` with clearly named placeholders.
+- A safe `.gitignore` that excludes secrets and local environment files.
+- Supabase migrations and database setup instructions.
+- Storage bucket setup instructions, including the expected bucket name and access policies.
+- Edge Function source files and deployment instructions.
+- Authentication provider configuration instructions.
+- Payment provider setup and webhook instructions where applicable.
+- Local development instructions.
+- Netlify or equivalent deployment configuration.
+- Instructions for configuring environment variables in the deployment platform.
+- A README containing the full setup and troubleshooting process.
+
+Clearly distinguish frontend public configuration from server-side secrets.
+
+Do not put private secrets into a frontend `.env` variable that will be bundled or exposed publicly.
+
+## 12. Code quality and implementation rules
+
+- Write complete code in the actual project files when workspace tools are available.
+- If you cannot edit files directly, provide every required file with its exact path and complete contents.
+- Do not omit files with statements such as “same as above,” “implement this similarly,” or “code omitted for brevity.”
+- Do not use pseudocode for critical functionality.
+- Do not leave unfinished TODOs for required features.
+- Do not replace backend operations with fake arrays or `localStorage` when the feature is supposed to use the real backend.
+- `localStorage` may be used for appropriate client-side convenience, such as guest-cart persistence, but not as a substitute for secure database persistence, payment verification, or authorization.
+- Keep modules small, cohesive, and well named.
+- Avoid duplicating the same business logic across pages.
+- Avoid unnecessary dependencies.
+- Use consistent naming and error handling.
+- Add comments where they clarify non-obvious decisions.
+- Make all configuration requirements explicit.
+- Preserve existing working functionality unless there is a justified reason to change it.
+
+If a feature cannot be completed because an external credential, account, or service is unavailable, implement as much of its real integration as possible, identify the exact missing dependency, and explain how I can finish the setup. Do not claim the feature is fully operational until it has actually been verified.
+
+## 13. Testing and verification
+
+After implementation, test the application as thoroughly as your environment permits.
+
+Verify at least:
+
+- Navigation between all pages.
+- Product loading, variants, and stock restrictions.
+- Cart updates, persistence, and totals.
+- Wishlist add/remove and persistence.
+- Signup, login, logout, and password recovery flows.
+- Access restrictions for authenticated customers and administrators.
+- Database operations and RLS policies.
+- Address and profile management.
+- Coupon validation and server-side totals.
+- Order creation, inventory handling, payment verification, and error paths.
+- Responsive behavior and console errors.
+- Backend adapter boundaries, ensuring that page code does not import or query Supabase directly.
+
+Add unit or integration tests for important business logic and backend operations where practical.
+
+Run available linting, build, and test commands. Fix errors you discover. Do not claim tests passed unless you actually ran them.
+
+If external services cannot be tested without credentials, distinguish verified functionality from unverified configuration-dependent functionality.
+
+## 14. Required final deliverables
+
+When you finish, provide:
+
+1. The complete application source code in the project workspace.
+2. A summary of the architecture and directory structure.
+3. The complete Supabase database migrations, schema, and RLS policies.
+4. The Supabase backend adapter and all application interfaces.
+5. Required Edge Functions and server-side business logic.
+6. `.env.example` and a list of placeholders I must fill in.
+7. Instructions for configuring authentication, storage, payment processing, and deployment.
+8. Instructions for creating the database and deploying migrations/functions.
+9. Testing results, including any tests that could not be run.
+10. A list of any remaining external configuration dependencies or genuine limitations.
+11. A concise explanation of how to replace the Supabase adapter with another backend without rewriting the frontend.
+12. A mapping of which files must change if I switch the database, authentication provider, storage provider, or payment provider.
+
+## FINAL INSTRUCTION
+
+Build **Smart Fashion as a complete, integrated, backend-independent e-commerce application using Supabase as the initial backend**.
+
+Prioritize correct architecture, real functionality, security, and maintainability over merely producing a large amount of code.
+
+First inspect the existing project and attached requirements. Then implement the complete solution in logical stages, integrating each stage with the others. Continue until the application and its setup documentation are complete to the extent possible in your environment.
+
+Do not stop at a plan, a design mockup, a frontend-only demonstration, or a list of suggestions. Produce the actual implementation and verify it wherever possible.
+
+The final result must make it straightforward to configure my Supabase credentials and other provider-specific settings, deploy the application, and eventually replace Supabase with another backend while keeping the rest of the application as intact as reasonably possible.
+
+================================================================================
+PART 7  -  ADMIN PANEL SPECIFICATION  (original, corrected)
+================================================================================
+NOTES FOR THIS PART
+  1. Built in PHASE 7 (foundation) and PHASE 8 (modules). Never start it before Phases 1-6 pass.
+  2. Additional admin pages beyond section 18's list: collections.html, navigation.html,
+     pages.html (content pages), security.html (MFA enrolment).
+  3. All data access goes through the admin services in 3.10; authorization is
+     has_permission(...) on the server (D13). MFA is mandatory for every staff account (D12).
+  4. Reports exclude is_demo rows by default (D23); revenue definitions must be written in the UI.
+  5. Where the text below mentions tags, exchanges, configurable roles, provider-synced
+     tracking, or "if implemented", PART 1 and PART 8 already decided those points.
+  6. Money is integer minor units (D05); times are displayed in Asia/Kolkata.
+------------------------------------------------------------------------------
+# SMART FASHION — COMPLETE ADMIN PANEL / BUSINESS CONTROL CENTER
+
+Build a comprehensive, professional, secure, and fully functional **Admin Dashboard for Smart Fashion**, my independent men's fashion e-commerce brand.
+
+The admin panel must act as the central control system for the entire business. Almost everything that can be managed on the website should be manageable through this dashboard, including products, inventory, orders, customers, payments, returns, support requests, homepage content, promotions, analytics, and website settings.
+
+**This must be a real, fully integrated administrative application—not just a dashboard UI with dummy charts and nonfunctional buttons.** Every action must connect to the existing application services, backend, database, authentication system, storage, and other relevant modules.
+
+Use my existing technology stack: HTML, CSS, vanilla JavaScript with ES modules, and Supabase as the initial backend. Follow the main project's backend-independent architecture. The admin frontend must use application services and repositories rather than directly querying Supabase throughout the UI. All sensitive operations must be authorized and validated server-side.
+
+Before implementation, inspect the existing project and reuse its database schema, product model, authentication, shared components, styling, and existing business logic. Extend the existing application rather than creating a disconnected admin system.
+
+## 1. Admin dashboard overview
+
+Create a premium, modern admin interface optimized for desktop but fully usable on tablets and mobile devices.
+
+Include:
+
+- A collapsible sidebar with grouped navigation.
+- A top navigation bar with global search, notifications, admin profile, and quick actions.
+- Breadcrumbs showing the current section.
+- Date-range filters for relevant reports.
+- Responsive data tables, cards, charts, forms, drawers, and confirmation dialogs.
+- Search, sorting, filtering, pagination, and bulk actions wherever appropriate.
+- Loading states, empty states, validation, success messages, and meaningful error handling.
+- A consistent design system with accessible controls and clear visual hierarchy.
+
+The dashboard home should show real business data, including:
+
+- Total revenue.
+- Orders received.
+- Orders awaiting processing.
+- Orders awaiting shipment.
+- Completed and cancelled orders.
+- Total customers and newly registered customers.
+- Products currently in stock.
+- Low-stock and out-of-stock products.
+- Pending returns, refunds, and customer requests.
+- Best-selling products.
+- Top-performing categories.
+- Recent orders and recent activity.
+- Sales trends by day, week, month, and custom date range.
+- Revenue comparisons over selected periods, where reliable historical data exists.
+
+Every statistic and chart must be calculated from actual backend data. Do not fabricate analytics or show hardcoded figures as real business metrics. Handle empty datasets correctly.
+
+Dashboard cards and charts should be clickable where appropriate and navigate to the corresponding filtered management page.
+
+## 2. Product management
+
+Create a complete product management module with a product listing page and dedicated create/edit product pages.
+
+### Product listing
+
+Display:
+
+- Product image and name.
+- SKU and product ID.
+- Category and collection.
+- Regular price and sale price.
+- Available sizes and colors.
+- Total inventory and stock status.
+- Published/draft/archived status.
+- Featured status.
+- Creation and last-updated dates.
+
+Provide search, filtering, sorting, pagination, bulk selection, and bulk actions.
+
+### Add and edit products
+
+Allow the administrator to create, view, update, duplicate, archive, restore, and delete products when safe.
+
+Product fields should include:
+
+- Product name, slug, and description.
+- Short description and detailed product information.
+- Category and subcategory.
+- Collection(s) (many-to-many, see D15).
+- SKU and barcode where applicable.
+- Regular price, sale price, and scheduled sale dates.
+- Product images and image ordering.
+- Size and color variants.
+- Variant-specific SKU, price where applicable, and stock.
+- Material, fabric, fit, care instructions, and other specifications.
+- Size guide.
+- Weight and shipping-related information where required.
+- Visibility settings. Featured, trending and new-arrival placement are managed through collections and homepage sections (D15).
+- SEO title, meta description, and social-sharing image where applicable.
+- Related products (manual picks; falls back to same-category items).
+
+Use a clear multi-section form rather than an overwhelming single form. Support image upload, preview, reordering, removal, and alt text. Store images in the configured storage provider and save their references in the database.
+
+Validate required fields, unique slugs/SKUs where applicable, prices, discounts, and variants. Do not allow invalid sale prices or negative inventory.
+
+Support draft, published, archived, and scheduled publishing states, evaluated at read time via publish_at (D22).
+
+### Bulk product operations
+
+Support safe bulk actions such as:
+
+- Publish or unpublish.
+- Archive or restore.
+- Change category.
+- Feature or unfeature.
+- Update selected prices or discounts.
+- Export product data.
+- Import products from a validated CSV template.
+
+Show an import preview and validation errors before committing changes. Do not partially import invalid records without clearly reporting the outcome.
+
+Deleting products must not corrupt historical orders. Prefer archiving or soft deletion when a product has existing order history.
+
+## 3. Inventory and stock management
+
+Create a dedicated inventory page.
+
+Allow administrators to:
+
+- View inventory by product and variant.
+- Search by product name, SKU, size, and color.
+- Update stock quantities.
+- Record stock additions and reductions.
+- Record adjustment reasons.
+- View low-stock and out-of-stock items.
+- Configure low-stock thresholds.
+- Review inventory adjustment history.
+- Export inventory reports.
+- Identify products with frequent stockouts.
+
+Track stock changes in an auditable inventory history. Use atomic or transaction-safe backend operations to prevent overselling and conflicting updates.
+
+Do not allow the browser to bypass inventory constraints during checkout. Clearly distinguish available stock, reserved stock, and sold stock (reservations are implemented; see D10).
+
+## 4. Order management
+
+Create a dedicated orders listing page and a separate order details page.
+
+### Orders listing
+
+Display order number, customer, date, total, payment status, fulfillment status, shipping method, and relevant alerts.
+
+Provide filters for:
+
+- New orders.
+- Awaiting confirmation.
+- Processing.
+- Packed.
+- Shipped.
+- Delivered.
+- Cancelled.
+- Payment pending.
+- Payment failed.
+- Return requested.
+- Refund pending.
+- Refunded.
+
+Support search by order number, customer name, email, and other appropriate identifiers.
+
+### Order details page
+
+When an administrator clicks an order, open a dedicated page such as `admin/order-details.html?id=ORDER_ID`.
+
+Show:
+
+- Order timeline and status history.
+- Customer contact details, subject to permissions.
+- Purchased products, images, sizes, colors, quantities, and order-item price snapshots.
+- Subtotal, discounts, shipping, taxes, and total.
+- Payment method and verified payment status.
+- Shipping address and billing details where applicable.
+- Shipment provider, tracking number, and tracking link.
+- Coupon applied.
+- Customer notes and internal administrative notes.
+- Related return, cancellation, or refund requests.
+
+Provide permitted actions such as confirming an order, marking it packed, entering shipment information, adding a tracking number, updating fulfillment status, and recording cancellation reasons.
+
+Validate all status transitions. Maintain an audit trail of who changed an order, when it changed, and why.
+
+Never mark an order as paid merely because an administrator-facing button was clicked. Payment status must reflect verified payment records and trusted provider events. Any manual reconciliation process must be explicitly permission-controlled and audited.
+
+## 5. Returns, cancellations, exchanges, and refunds
+
+Create a dedicated **Returns and Refunds** section.
+
+Customers should be able to submit eligible requests through the storefront. Administrators should be able to review and process them from this panel.
+
+Include:
+
+- Request ID and linked order.
+- Customer and purchased items.
+- Request type: cancellation, return, or refund (exchanges are deferred; see D17).
+- Customer-provided reason and comments.
+- Supporting images where applicable.
+- Request date and current status.
+- Eligibility information based on configured return rules.
+- Admin decision and internal notes.
+- Requested and approved refund amount.
+- Return shipping and tracking information where supported.
+
+Support a workflow such as submitted, under review, approved, rejected, item received, refund processing, refunded, and closed.
+
+Provide configurable return windows and eligibility rules. Require confirmation before irreversible actions.
+
+A refund request must not automatically become a completed refund. Integrate with the configured payment provider or provide a clearly documented, permission-controlled manual reconciliation workflow. Update order and payment records only after the relevant operation is verified.
+
+Handle restocking carefully to prevent duplicate inventory credits.
+
+## 6. Customer management
+
+Create a customer directory and individual customer detail pages.
+
+Display appropriate customer information such as:
+
+- Name, email, and registration date.
+- Account status.
+- Order count and order history.
+- Lifetime purchase value, calculated from the appropriate eligible orders.
+- Saved addresses where authorized and necessary.
+- Support requests and return history.
+- Relevant administrative notes.
+
+Allow authorized administrators to view customer details, investigate order issues, and update permitted account fields.
+
+Provide safe account-status management, such as disabling access or restricting accounts where justified. Do not expose customer passwords, authentication secrets, or unnecessary sensitive information.
+
+Require elevated permission and audit logging for sensitive actions. Never allow an administrator to impersonate a customer without a carefully designed, explicitly authorized, and audited mechanism.
+
+## 7. Customer support and requests
+
+Create a dedicated **Support Inbox / Requests** module.
+
+Customers should have a support or contact form on the storefront, and submissions should appear in this dashboard.
+
+Support request types such as:
+
+- Order inquiry.
+- Shipping or delivery issue.
+- Cancellation request.
+- Return or refund inquiry.
+- Exchange request.
+- Product question.
+- Payment issue.
+- Account problem.
+- General feedback.
+
+The inbox should include:
+
+- Request ID.
+- Customer identity or guest contact information.
+- Related order, if any.
+- Subject and message.
+- Attachments where supported.
+- Submission date.
+- Priority.
+- Assigned administrator or staff member.
+- Status: new, open, in progress, waiting for customer, resolved, or closed.
+- Internal notes and response history.
+
+Allow authorized staff to assign requests, change priority, update statuses, add private internal notes, and respond to customers through the configured communication system.
+
+Keep internal notes private. Never display them in customer-facing message history.
+
+If email or another messaging provider is not configured, make the integration ready and display its configuration status. Do not pretend an email was sent when it was not.
+
+## 8. Categories, collections, and navigation
+
+Create management pages for:
+
+- Categories and subcategories.
+- Collections.
+- Featured collections.
+- New arrivals.
+- Trending products.
+- Sale collections.
+- Navigation menus.
+
+Allow administrators to create, edit, reorder, publish, and archive categories or collections.
+
+Provide slug management, category images, descriptions, SEO fields, and product assignment.
+
+Prevent invalid category hierarchies and handle category deletion safely when products still depend on the category.
+
+Changes should automatically appear in the storefront wherever the relevant category or collection is displayed.
+
+## 9. Homepage and editorial content management
+
+Create a **Content Management / Website Editor** section so I can manage key storefront content without modifying code.
+
+Allow authorized administrators to manage:
+
+- Homepage hero heading and supporting text.
+- Hero images and image positioning where practical.
+- Hero buttons and destination links.
+- Featured products and collections.
+- Homepage promotional banners.
+- The “Exploring” editorial section.
+- Editorial articles, titles, slugs, summaries, images, and body content.
+- Article publication status and scheduled publishing where supported.
+- Footer links and selected informational content.
+- Announcement bars.
+- Storefront promotional messages.
+
+Provide draft, preview, publish, unpublish, and archive workflows where appropriate.
+
+Validate links, image uploads, required fields, and publication settings. Keep layout and design constraints controlled so content changes do not break the website.
+
+Do not allow arbitrary executable JavaScript or unsafe HTML to be published through the content editor.
+
+## 10. Coupons, promotions, and pricing rules
+
+Create a promotion management section.
+
+Allow administrators to configure:
+
+- Coupon codes.
+- Percentage discounts.
+- Fixed-amount discounts.
+- Minimum order value.
+- Maximum discount.
+- Start and expiry dates.
+- Usage limits.
+- Per-customer limits.
+- Eligible products or categories.
+- Excluded products.
+- First-order promotions where supported.
+- Active, scheduled, expired, and disabled states.
+
+Validate overlapping or contradictory rules and display a clear summary of each promotion.
+
+The frontend may preview a discount, but the backend must validate the coupon and calculate the final discount during checkout. Prevent users from bypassing restrictions by modifying browser requests.
+
+## 11. Reviews and ratings
+
+Create a review moderation page.
+
+Display product, rating, review text, customer reference, date, and moderation status.
+
+Allow authorized administrators to approve, hide, reject, or investigate reviews according to configured policies.
+
+Prevent unauthorized creation or modification of reviews belonging to other customers. Calculate public ratings from the appropriate published reviews and update storefront displays accordingly.
+
+## 12. Shipping and delivery management
+
+Create a shipping configuration and fulfillment section.
+
+Support configurable shipping rules such as:
+
+- Shipping charges.
+- Free-shipping thresholds.
+- Eligible regions or postal codes.
+- Delivery method and estimated delivery ranges.
+- Cash on Delivery availability and any applicable charges.
+- Shipment provider settings where supported.
+
+Allow administrators to add tracking numbers and shipment details to orders.
+
+Launch with authorized manual tracking updates only (D21), without pretending that external tracking has been synchronized; keep a shipping-provider adapter interface for later.
+
+Changing shipping rules must not silently alter the totals of orders already placed.
+
+## 13. Payments and financial records
+
+Create a payment management page showing:
+
+- Order reference.
+- Payment transaction reference.
+- Payment provider.
+- Amount and currency.
+- Payment status.
+- Refund status.
+- Relevant timestamps.
+- Failure or reconciliation information.
+
+Allow administrators to investigate failed payments and view refund records.
+
+Never expose payment secrets or sensitive card information. Do not store raw card details.
+
+Use trusted provider responses and verified webhooks as the source of truth for payment status. Financial records must remain consistent with the actual payment provider and backend.
+
+Include exportable financial summaries where appropriate, with clear date ranges and definitions for revenue calculations.
+
+## 14. Reports and analytics
+
+Create a reporting section with date filters and export options.
+
+Include reports for:
+
+- Revenue over time.
+- Orders over time.
+- Average order value.
+- Best-selling products.
+- Best-performing categories.
+- Low-stock inventory.
+- Customer acquisition.
+- Returning customers.
+- Coupon usage.
+- Cancellations and returns.
+- Refund totals.
+- Payment failures.
+
+Define the calculations clearly. Exclude cancelled, unpaid, or refunded orders from metrics when appropriate to the specific report, and document the chosen rules.
+
+Use actual persisted records. Do not count test fixtures as production data unless explicitly selected.
+
+## 15. Notifications and activity logs
+
+Create an admin notifications center for important events, such as:
+
+- New orders.
+- Orders requiring attention.
+- Low-stock products.
+- New customer support requests.
+- Return and refund requests.
+- Failed payments.
+- Important integration failures.
+
+Add a searchable activity log recording relevant administrative actions, including actor, action, entity, timestamp, and outcome.
+
+Make sensitive logs access-controlled and avoid storing secrets or unnecessary personal data in log messages.
+
+If real-time updates are supported by the configured backend, implement them through the application's service layer. Otherwise, use a sensible refresh mechanism.
+
+## 16. Store settings
+
+Create a centralized settings area for configurable business information.
+
+Include settings for:
+
+- Store name, logo, and contact details.
+- Currency and locale.
+- Tax rules where applicable.
+- Shipping configuration.
+- Return and cancellation policies.
+- Payment methods.
+- Customer account options.
+- Low-stock thresholds.
+- Order number format.
+- Email and notification preferences.
+- Storefront announcement messages.
+- SEO defaults.
+- Integration status and configuration guidance.
+
+Separate public settings from sensitive secrets. Never allow secret API keys to be retrieved by the public storefront or stored in an ordinary public settings table.
+
+Make settings changes validated, permission-controlled, and auditable.
+
+## 17. Admin authentication, roles, and permissions
+
+The admin panel must be protected independently of ordinary customer-facing navigation.
+
+Implement:
+
+- Secure admin sign-in using the existing authentication system.
+- Server-validated administrator authorization.
+- Role-based access control.
+- Protected admin routes and operations.
+- Secure logout and session handling.
+- Appropriate access-denied pages.
+- Audit logs for sensitive actions.
+
+Support these fixed roles (D13):
+
+- **Owner / Super Admin:** full access, sensitive settings, permissions, and integrations.
+- **Product Manager:** products, categories, collections, and inventory.
+- **Order Manager:** orders, fulfillment, returns, and refunds within granted permissions.
+- **Support Agent:** customer support requests and permitted customer/order information.
+- **Content Manager:** homepage content, editorial articles, and storefront content.
+- **Analyst:** read-only reports and analytics.
+
+Use the fixed roles and permission matrix from D13 (a dynamic role editor is deferred). Do not rely on frontend role checks alone. Every privileged operation must be authorized by the backend.
+
+Provide a secure, documented method for provisioning the initial owner account. Public signup must never grant administrative privileges.
+
+## 18. Dedicated admin pages and navigation
+
+Create separate, reusable pages for major management workflows rather than forcing everything into one enormous screen.
+
+Suggested routes include:
+
+- `admin/index.html` — dashboard overview.
+- `admin/products.html` — product listing.
+- `admin/product-create.html` — add product.
+- `admin/product-edit.html?id=PRODUCT_ID` — edit product.
+- `admin/inventory.html` — inventory.
+- `admin/categories.html` — categories and collections.
+- `admin/orders.html` — orders listing.
+- `admin/order-details.html?id=ORDER_ID` — order details.
+- `admin/returns.html` — returns and refunds.
+- `admin/customers.html` — customer directory.
+- `admin/customer-details.html?id=CUSTOMER_ID` — customer details.
+- `admin/requests.html` — support inbox.
+- `admin/request-details.html?id=REQUEST_ID` — support request details.
+- `admin/coupons.html` — promotions.
+- `admin/reviews.html` — review moderation.
+- `admin/content.html` — homepage and editorial management.
+- `admin/articles.html` — article management.
+- `admin/shipping.html` — shipping configuration and fulfillment settings.
+- `admin/payments.html` — payment records.
+- `admin/analytics.html` — reports and analytics.
+- `admin/notifications.html` — notifications.
+- `admin/activity-log.html` — activity history.
+- `admin/staff.html` — administrative accounts and permissions, restricted to authorized owners.
+- `admin/settings.html` — store settings.
+- `admin/login.html` — admin authentication.
+
+Adapt the route structure to the existing application. Reuse a shared admin layout, navigation, components, and service layer across these pages.
+
+Every list item that represents a manageable entity should open the appropriate detail page. Every form and action must be wired to its actual backend operation.
+
+## 19. Data integrity and safe administrative operations
+
+Implement safeguards for destructive or financially sensitive actions.
+
+- Confirm deletion, cancellation, refunds, and other irreversible actions.
+- Require a reason for important status changes where appropriate.
+- Use server-side validation and authorization.
+- Use database transactions or atomic operations when multiple records must change together.
+- Prevent duplicate order actions and duplicate refunds.
+- Preserve order history when products or customers are archived.
+- Maintain consistent inventory and financial records.
+- Use pagination instead of loading unlimited records.
+- Prevent concurrent edits from silently overwriting important data where practical.
+- Provide clear error messages and recovery guidance.
+- Never show success until the operation has actually succeeded.
+
+For bulk operations, display the number of affected records and report any failures.
+
+## 20. Backend independence
+
+The admin panel must follow the same backend-independent architecture as the storefront.
+
+All admin functionality must use stable application services and repository interfaces. Supabase-specific queries must remain in the Supabase adapter or appropriate trusted server-side code.
+
+Create interfaces for product management, inventory, order management, customers, support requests, promotions, content management, analytics, notifications, audit logs, and administrative permissions.
+
+If the backend changes later, the admin pages should continue using the same service contracts. Only the relevant adapters, backend-specific server functions, configuration, and data migration procedures should need significant changes.
+
+Do not duplicate business logic between the storefront and admin panel. For example, both must use the same authoritative product, stock, pricing, and order rules.
+
+## 21. Testing and completion requirements
+
+Test the actual administrative workflows.
+
+At minimum, verify:
+
+- Product creation, editing, archiving, image upload, and variant management.
+- Inventory changes and stock restrictions.
+- Order viewing and permitted status transitions.
+- Return/refund request handling.
+- Customer support workflow.
+- Category and editorial content changes appearing on the storefront.
+- Coupon validation and checkout integration.
+- Admin authorization and role restrictions.
+- Customer data isolation.
+- Audit logging.
+- Responsive behavior and navigation.
+- Database errors and missing-configuration states.
+
+Do not claim a feature is complete if its button has no working action or its data is only hardcoded.
+
+Do not use fake charts, dummy customer records, or simulated order updates as if they were live data.
+
+## 22. Deliverables
+
+Provide the complete implementation, including:
+
+- All admin HTML, CSS, and JavaScript files.
+- Reusable admin layout and components.
+- Admin service and repository interfaces.
+- Supabase adapter integration.
+- Required database migrations and RLS policies.
+- Required server-side functions.
+- Role and permission configuration.
+- Storage policies.
+- Validation and error handling.
+- Environment-variable placeholders.
+- Setup and deployment instructions.
+- A list of configured integrations and any credentials I must supply.
+- Testing results and any genuinely incomplete external dependencies.
+
+Inspect the existing project first, then implement this dashboard in logical stages while preserving integration with the storefront.
+
+**The final goal:** I should be able to operate Smart Fashion from the admin panel—manage products, stock, orders, customers, returns, support requests, promotions, homepage content, and business settings—without editing source code or manually changing database records for routine operations. All changes must be securely saved to the real backend and reflected wherever relevant across the website.
+
+================================================================================
+PART 8  -  CUT / DEFERRED LIST  (NOT built in v1; do not build these)
+================================================================================
+  Item                                              Where it came from          Reason / when to revisit
+  Brand filter                                      Category spec               Single-brand store (D28)
+  Custom UI per payment method (cards, wallets,     Checkout spec               Razorpay hosted checkout covers them (D08)
+    net banking)
+  Exchanges (exchange product/variant, exchanged    Admin sections 5 and 7      Operationally complex; handle via support (D17)
+    status)
+  Dynamic, configurable role editor                 Admin section 17            Fixed roles + permission matrix first (D13)
+  Shipping-provider API tracking sync               Admin section 12            Manual tracking first; adapter stub only (D21)
+  Tags and "product type" taxonomies                Admin sections 2 and 8      Too many overlapping taxonomies (D15)
+  Per-product featured/trending/new-arrival flags   Admin section 2              Replaced by collections/homepage sections (D15)
+  Grid density / layout controls                    Category spec               Not needed for launch
+  Separate zoom and full-screen modes               Product spec                One lightbox with zoom
+  Photo reviews                                     Reviews                     Moderation and storage burden; later (D16)
+  Wishlist/preferences shown in admin customer view Admin section 6             Privacy minimization
+  Automatic buy-X-get-Y or tiered promotions        Checkout "promotional offers" Only coupons, sale prices and free-shipping threshold (D09)
+  Customer impersonation by admins                  Admin section 6             Forbidden (already in the original)
+  WYSIWYG rich-text editor                          Content editor              Markdown + preview (D14)
+  Third-party analytics / ad pixels                 (none; common add-on)       Add later with consent (D24)
+  PDF invoice generation                            (none; common add-on)       Printable HTML invoice first (3.11)
+  Multi-country shipping, multi-currency            Checkout "country"          India-only v1 (D06)
+  Real-time (websocket) admin updates               Admin section 15            Sensible refresh/polling is acceptable
+
+================================================================================
+PART 9  -  CHANGE LOG  (every review recommendation and where it landed)
+================================================================================
+ADDITIONS [NEW]
+  - Decisions sheet D01-D35 resolving every either/or and "if implemented" in the original ... PART 1
+  - Editable color palette, typography, spacing, motion tokens, contrast check ................ PART 2
+  - Build tooling (Vite MPA), env-variable strategy (VITE_ vs server-only), routes.config.js,
+    hosting files (_redirects, _headers, CSP, robots, sitemap) .............................. 3.1
+  - Complete route and page inventory including 20+ pages that were missing ................ 3.2, 5.10
+  - Three separate state machines + customer-facing label mapping + admin filter mapping ...... 3.3
+  - quote_cart single pricing engine, rounding, coupon error codes, idempotent order creation,
+    reservation expiry, late-webhook policy, restock guard ................................... 3.4
+  - Full data-model entity list incl. email_outbox, audit_log, rate_limits, is_demo, version ... 3.5
+  - Multiple storage buckets with distinct policies; email adapter + outbox ................. 3.6
+  - Rate limiting, CAPTCHA, MFA for staff, strict CSP, sanitizer, append-only audit,
+    standard error codes ..................................................................... 3.7
+  - HTML shell (SEO, a11y, CLS), SEO Edge Function plan, JSON-LD ........................... 3.8
+  - CSS architecture (@layer, BEM-lite, navbar variants, hero art direction) ............... 3.9
+  - JS utilities, auth hydration (no login flash), bfcache handler, cross-tab sync,
+    service contract names, bootstrap sketch ............................................... 3.10
+  - GST/invoice/legal/plan/monitoring/backup/staging guidance (with "verify with a
+    professional" caveats) ................................................................... 3.11
+  - Definition of Done checklist ............................................................ 3.12
+  - Guest order access tokens, guest lookup, cart/wishlist merge policy, Buy Now session .... D11, 5.8, 5.10
+  - Verified-purchase review rules and storefront review submission ........................ D16, 5.10.11
+  - Customer-side returns, support, invoice, account deletion request ...................... 5.6 additions, 5.10
+  - Navbar search/wishlist/cart icons, data-driven menus and footer ........................ D27, 5.1 additions
+  - Hero asset requirement and production asset check ...................................... 5.1 additions, 0.5
+  - Phased build plan with acceptance checks (replaces the single giant request) ............ PART 4
+MODIFICATIONS [CHANGED]
+  - "Use attached projectsf.txt" self-reference -> precedence rule and phase workflow ........ PART 0, 6
+  - "Sample data / localStorage for now" in cart, product, category, account, wishlist ->
+    seed-only demo data and guest-only localStorage (ids + quantities) .................... 5.x, D11, D23
+  - "If backend exists, otherwise backend-ready" -> backend is required; setup-required state .. PART 0, 6
+  - Colors as separate product OR variant -> one product with color variants ................ D04, 5.2
+  - Category URL category.html?type= -> clean /category/:slug via one template ............... D03, 5.4
+  - Env var names -> VITE_ prefix for public values; single bucket -> multiple buckets ........ 3.1, 3.6, 6
+  - Order statuses (4 customer vs 12 admin) -> three machines with mappings ................ 3.3
+  - "Promotional offers" -> defined as coupons + sale prices + free-shipping threshold ....... D09
+  - "If reservations/scheduling are implemented" -> reservations yes (D10), scheduling at read time (D22)
+  - Related products + cross-sell -> one related-products mechanism ........................ PART 7
+  - Zoom or full screen -> single lightbox with zoom ........................................ 5.2
+  - Payment methods list -> Pay online (Razorpay) + COD ..................................... 5.8, D08
+  - Pagination or load more -> load more with ?page= (storefront), numbered (admin) ......... D33
+  - Make permissions configurable -> fixed roles first ...................................... D13, PART 7
+  - Shipping provider API retrieval -> manual tracking first ................................ D21, PART 7
+MODIFICATIONS THAT REMOVED FEATURES [CUT]
+  - See PART 8 for the full list with reasons.
+THINGS THIS FILE CANNOT DO FOR YOU
+  - It cannot supply your logo, photographs, legal text, credentials or tax advice.
+  - It has not been executed: no code in it has been built, run or tested. The phase
+    acceptance checks exist so the AI assistant has to prove each phase actually works.
+
+################################ END OF BRIEF ################################

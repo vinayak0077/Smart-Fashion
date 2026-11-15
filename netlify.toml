@@ -8,5 +8,9 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Phase 9 (hardening) will add the Edge Function that injects SEO tags into product, category,
-# collection, article and page HTML. Intentionally not configured in Phase 0.
+# Phase 9: two Edge Functions in netlify/edge-functions/ are picked up automatically (their paths are set
+# inside each file with "export const config"):
+#   seo-inject.js  adds SEO tags to /products/*, /category/*, /collections/*, /articles/*, /pages/*
+#   sitemap.js     serves /sitemap.xml
+# They need these variables in Netlify (Site configuration > Environment variables, scope must include "Functions"):
+#   SITE_URL, SUPABASE_URL, SUPABASE_ANON_KEY   (SITE_NAME is optional)

@@ -1,0 +1,37 @@
+<!-- @path: PLAN_P8_settings.md -->
+# PLAN P8-N: Store Settings (Phase 8, fourteenth and last module)
+
+Scope: PART 7 section 16 only: one Settings page where staff with `settings.manage` edit store details, seller and tax-invoice details, social links, Cash on Delivery options, return window, stock hold time, new-arrivals days, shipping/returns text, SEO defaults. Plus an "Integrations" panel (guidance only). NOT in scope: shipping rates (Shipping module), announcement bars (Content module), per-item low-stock levels (Inventory), staff roles (Phase 7).
+Rules kept: only keys on a built-in allow-list can be saved (the database refuses all others); every save is checked in the database (permission, value rules, version = no silent overwrite D35) and written to the audit log (private values: key and version only, never the value); secrets (API keys, webhook secrets) are NEVER stored or shown: the Integrations panel only names which secret goes where; money typed in rupees, saved in paise; no setting is added unless some existing code reads it (no fake switches).
+Marker for finished files: "// END OF FILE" (JS), "/* END OF FILE */" (CSS), HTML comment (HTML), "-- END OF FILE" (SQL). `.md` notes have no marker.
+Honest limit: no browser, database or Supabase in my workspace. Files count as "written", not "passed", until you run the SQL, `npm test`, `npm run lint` and the browser checks I give you. The count is a best estimate.
+
+## Resume note
+Fresh start. Phase 8-M (Analytics) results you reported: t19 "ALL 32 CHECKS PASSED" (1 skipped), `npm test` 81 files / 843 tests, `lint:tokens` passed (424 files); browser checks postponed ("later").
+
+## Needs from you (before Batch 2)
+supabase/migrations/20261031000200_platform.sql (settings tables), the migration holding quote_cart / create_order (to see which setting keys they read), src/adapters/backend/supabase/admin-shipping.js (my newest repository pattern), src/adapters/backend/supabase/index.js, src/admin/lib/nav-config.js, src/admin/lib/breadcrumbs.js, src/admin/components/stat-card.js, supabase/tests/db/t18_admin_payments.sql. Batch 1 needs nothing.
+Open questions I will decide and log: (a) one function pair `admin_settings_list()` / `admin_setting_save(key, value, expected_version)`; (b) allow-list lives in the database function and is mirrored in settings-model.js; (c) tax stays server-side (D07): shown read-only; currency and locale fixed (India-only, D06): shown read-only; order number format is fixed by the database: shown read-only.
+
+## Batch 1 (pure helpers and tests) - COMPLETE (001-004; 001-002 edited: COD charge removed, it stays on the Shipping page; stand-in runner: 21 + 4 = 25 tests passed, NOT the real `npm test`)
+- [x] 001 | src/admin/lib/settings-model.js | the editable settings (sections, labels, help text, types, limits), value checks, rupees/paise, change list
+- [x] 002 | tests/unit/settings-model.test.js | tests for 001
+- [x] 003 | src/admin/lib/integration-guide.js | integrations list (Supabase, Razorpay, email, Turnstile, Google): secret names, where to set them, commands; never values
+- [x] 004 | tests/unit/integration-guide.test.js | tests for 003
+
+## Batch 2 (data)
+- [ ] 005 | supabase/migrations/20261111001500_admin_settings_rpcs.sql | admin_settings_list, admin_setting_save (allow-list, checks, version, audit)
+- [ ] 006 | src/adapters/backend/supabase/admin-settings.js | repository
+- [ ] 007 | src/services/admin-settings-service.js | adminSettingsService
+- [ ] 008 | src/adapters/backend/supabase/index.js (edit) | merge the new repository
+- [ ] 009 | supabase/tests/db/t20_admin_settings.sql | permission, unknown key refused, bad values refused, version conflict, audit row without private value
+
+## Batch 3 (page)
+- [ ] 010 | admin/settings.html | page shell
+- [ ] 011 | src/admin/pages/settings.js | sections, save one section at a time, conflict message, read-only facts, integrations panel
+- [ ] 012 | src/admin/components/settings-form.js | form for one section (fields, errors, Save)
+- [ ] 013 | src/styles/admin/settings.css | page styles
+
+## Final
+- [ ] 014 | ARCHITECTURE.md, CONTRACTS.md, DECISIONS_LOG.md, PROGRESS.md | update for all files above
+<!-- END OF FILE -->

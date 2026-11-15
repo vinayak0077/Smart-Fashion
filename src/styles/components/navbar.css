@@ -1,0 +1,287 @@
+@layer reset, tokens, base, layout, components, pages, utilities;
+
+@layer components {
+  /* The header reserves the bar height so mounting never shifts the page. On a page with a hero the
+     header overlaps the hero (negative bottom margin) so the transparent bar sits on the photograph. */
+  .c-nav-host {
+    --nav-height: 4rem;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-nav);
+    min-block-size: var(--nav-height);
+  }
+
+  .c-nav-host--over-hero {
+    margin-block-end: calc(var(--nav-height) * -1);
+  }
+
+  .c-nav-sentinel {
+    position: absolute;
+    inset-block-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    pointer-events: none;
+  }
+
+  .c-nav {
+    position: relative;
+    min-block-size: var(--nav-height);
+    color: var(--color-nav-fg-solid);
+    background: var(--color-nav-bg-solid);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .c-nav--scrolled.c-nav--solid {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .c-nav--over-hero {
+    color: var(--color-nav-fg-over-hero);
+    background: transparent;
+  }
+
+  /* scrim behind the transparent bar so light text stays legible on any photograph */
+  .c-nav--over-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    block-size: calc(var(--nav-height) * 1.5);
+    background: linear-gradient(to bottom, var(--color-hero-scrim), transparent);
+    pointer-events: none;
+  }
+
+  .c-nav__bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2);
+    max-inline-size: var(--container-max);
+    min-block-size: var(--nav-height);
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+
+  .c-nav__zone {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .c-nav__zone--centre {
+    justify-content: center;
+  }
+
+  .c-nav__zone--right {
+    justify-content: flex-end;
+  }
+
+  .c-nav__logo {
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    line-height: var(--leading-tight);
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .c-nav__menu-button,
+  .c-nav__icon-link,
+  .c-nav__text-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding: 0 var(--space-2);
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-caps);
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .c-nav__menu-button:hover,
+  .c-nav__icon-link:hover,
+  .c-nav__text-link:hover {
+    opacity: 0.7;
+  }
+
+  .c-nav__menu-button:focus-visible,
+  .c-nav__icon-link:focus-visible,
+  .c-nav__text-link:focus-visible,
+  .c-nav__logo:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* on the transparent bar the focus ring needs a light colour to stay visible on the photograph */
+  .c-nav--over-hero :focus-visible {
+    outline-color: var(--color-nav-fg-over-hero);
+  }
+
+  .c-nav__menu-text {
+    display: none;
+  }
+
+  .c-nav__badge {
+    position: absolute;
+    inset-block-start: var(--space-1);
+    inset-inline-end: 0;
+    min-inline-size: 1.25rem;
+    padding: 0 var(--space-1);
+    background: var(--color-accent);
+    border-radius: var(--radius-pill);
+    color: var(--color-on-accent);
+    font-size: var(--text-xs);
+    letter-spacing: 0;
+    line-height: 1.25rem;
+    text-align: center;
+  }
+
+  .c-nav__badge[hidden] {
+    display: none;
+  }
+
+  .c-nav__account {
+    display: flex;
+    align-items: center;
+  }
+
+  .c-nav__account-pending {
+    inline-size: 2.75rem;
+    block-size: 1.5rem;
+    border-radius: var(--radius-pill);
+    opacity: 0.4;
+  }
+
+  .c-nav__login-text,
+  .c-nav__signup {
+    display: none;
+  }
+
+  /* very small screens: wishlist and account live in the menu drawer, the bar keeps search and cart */
+  @media (max-width: 479px) {
+    .c-nav__wishlist {
+      display: none;
+    }
+
+    .c-nav__account {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .c-nav__menu-text,
+    .c-nav__login-text {
+      display: inline;
+    }
+
+    /* the Sign up link keeps the same box as Log in (inline-flex, 2.75rem tall) so both sit on one line */
+    .c-nav__signup {
+      display: inline-flex;
+    }
+
+    .c-nav__logo {
+      font-size: var(--text-xl);
+    }
+  }
+
+  /* ---- menu drawer content ---- */
+  .c-nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .c-nav-menu__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .c-nav-menu__list--level-1,
+  .c-nav-menu__list--level-2 {
+    padding-inline-start: var(--space-4);
+  }
+
+  .c-nav-menu__link,
+  .c-nav-menu__heading {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    text-decoration: none;
+  }
+
+  .c-nav-menu__list--level-1 .c-nav-menu__link,
+  .c-nav-menu__list--level-1 .c-nav-menu__heading {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+  }
+
+  .c-nav-menu__heading {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .c-nav-menu__link:hover {
+    color: var(--color-accent);
+  }
+
+  .c-nav-menu__link[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+
+  .c-nav-menu__link:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .c-nav-menu__account {
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-hairline);
+  }
+
+  .c-nav-menu__account .c-nav-menu__link {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+  }
+
+  /* ---- search form inside the modal ---- */
+  .c-nav-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c-nav,
+    .c-nav__menu-button,
+    .c-nav__icon-link,
+    .c-nav__text-link {
+      transition: none;
+    }
+  }
+}
+
+/* END OF FILE */

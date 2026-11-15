@@ -1,0 +1,1 @@
+Set-Clipboard -Path .\file1.pdf, .\file2.png

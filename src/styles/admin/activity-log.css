@@ -1,0 +1,29 @@
+/* @path: src/styles/admin/activity-log.css */
+/* Activity log page (PLAN_P7 050). Tokens only. */
+.a-log__intro {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.a-log__details summary {
+  cursor: pointer;
+  color: var(--color-accent);
+}
+
+.a-log__changes {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.a-log__change {
+  padding-block: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.a-log__field {
+  font-weight: 600;
+}
+
+/* END OF FILE */

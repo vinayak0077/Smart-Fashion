@@ -1,0 +1,108 @@
+/* order-summary.css (PLAN_P4 014). Tokens only. */
+@layer components {
+  .c-summary {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+  .c-summary__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+  }
+  .c-summary__rows {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+  .c-summary__row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .c-summary__row dt {
+    color: var(--color-text-muted);
+  }
+  .c-summary__row dd {
+    margin: 0;
+    text-align: end;
+  }
+  .c-summary__row--total {
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-hairline);
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+  .c-summary__row--total dt {
+    color: var(--color-text);
+  }
+  .c-summary__form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: var(--space-3);
+  }
+  .c-summary__form[hidden],
+  .c-summary__applied[hidden],
+  .c-summary__message[hidden] {
+    display: none;
+  }
+  .c-summary__form .c-button {
+    min-height: 2.75rem;
+  }
+  .c-summary__applied {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-success-soft);
+    color: var(--color-success);
+  }
+  .c-summary__remove {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .c-summary__remove:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  .c-summary__message {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .c-summary__message[data-type='error'] {
+    color: var(--color-error);
+  }
+  .c-summary__message[data-type='success'] {
+    color: var(--color-success);
+  }
+  .c-summary__checkout {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .c-summary__go {
+    inline-size: 100%;
+    min-height: 3rem;
+    justify-content: center;
+    text-align: center;
+  }
+  .c-summary__continue {
+    text-align: center;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+/* END OF FILE */

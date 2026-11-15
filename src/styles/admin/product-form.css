@@ -1,0 +1,170 @@
+/* @path: src/styles/admin/product-form.css */
+/* Product create and edit form (PLAN_P8-B 029). Colours, spacing and corners come from the shared tokens (src/styles/tokens.css). */
+.a-pform {
+  display: grid;
+  gap: var(--space-5, 1.5rem);
+  max-width: 64rem;
+}
+
+.a-pform__card {
+  padding: var(--space-4, 1rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface, transparent);
+}
+
+.a-pform__title {
+  margin: 0 0 var(--space-3, 0.75rem);
+  font-size: 1.125rem;
+}
+
+.a-pform__fields,
+.a-pform__block {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+}
+
+.a-pform__subhead {
+  margin: var(--space-2, 0.5rem) 0 0;
+  font-size: 1rem;
+}
+
+.a-pform__row {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.a-pform__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.a-pform__checks {
+  display: grid;
+  gap: var(--space-1, 0.25rem);
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+.a-pform__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.a-pform__colour {
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+  grid-template-columns: minmax(8rem, 2fr) minmax(8rem, 1fr) auto;
+  align-items: start;
+}
+
+.a-pform__cell {
+  min-width: 6rem;
+}
+
+.a-pform__scroll {
+  overflow-x: auto;
+}
+
+.a-pform__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.a-pform__table th,
+.a-pform__table td {
+  padding: var(--space-2);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.a-pform__images {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.a-pform__image {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+  grid-template-columns: 6rem minmax(0, 1fr);
+  padding: var(--space-3, 0.75rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.a-pform__thumb {
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.a-pform__image-fields {
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+}
+
+.a-pform__image-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1, 0.25rem);
+  grid-column: 1 / -1;
+}
+
+.a-pform__faq {
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+  padding-bottom: var(--space-3, 0.75rem);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.a-pform__related {
+  display: grid;
+  gap: var(--space-1, 0.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.a-pform__extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+}
+
+.a-pform__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.a-pform__message {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-error);
+}
+
+.a-pform__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+  padding: var(--space-3, 0.75rem) 0;
+  background: var(--color-bg, Canvas);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 40rem) {
+  .a-pform__colour {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* END OF FILE */

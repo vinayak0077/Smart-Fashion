@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Components test - Smart Fashion (developer page)</title>
+    <meta name="description" content="Developer page that shows every shared component in every state." />
+    <!-- DEVELOPER PAGE (PLAN_P2 file 054): not part of the shop. Never linked, never indexed.
+         Delete it, or block it, before launch (Phase 9). -->
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/cormorant-garamond-latin-500-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <script type="module" src="/src/pages/components-test.js"></script>
+  </head>
+  <body data-page="components-test">
+    <a class="c-skip-link" href="#main">Skip to content</a>
+    <header id="site-header" class="l-header" data-mount="navbar"></header>
+    <main id="main" class="l-main l-container" tabindex="-1"></main>
+    <footer id="site-footer" class="l-footer" data-mount="footer"></footer>
+    <div id="sf-live-polite" class="u-visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <noscript
+      ><p class="c-noscript">
+        Smart Fashion needs JavaScript to work. Please turn it on in your browser.
+      </p></noscript
+    >
+  </body>
+</html>
+<!-- END OF FILE -->

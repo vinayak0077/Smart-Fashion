@@ -1,0 +1,131 @@
+/* Reviews section (Phase 3, plan item 026). Tokens only; imported in main.css at item 033. */
+
+.reviews {
+  margin-block: var(--space-7);
+}
+
+.reviews__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-5);
+}
+
+.reviews__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  margin: 0;
+}
+
+.reviews__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+}
+
+.reviews__avg {
+  margin: 0;
+}
+
+.reviews__avg-number {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+}
+
+.reviews__avg-of,
+.reviews__count,
+.reviews__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.reviews__stars {
+  color: var(--color-highlight);
+  letter-spacing: var(--space-1);
+}
+
+.reviews__write,
+.reviews__load {
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5);
+  background: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reviews__write:hover,
+.reviews__load:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+.reviews__write:focus-visible,
+.reviews__load:focus-visible {
+  outline: calc(var(--border-hairline) * 2) solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+}
+
+.reviews__load:disabled {
+  color: var(--color-disabled);
+  cursor: default;
+}
+
+.reviews__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--border-hairline) solid var(--color-border);
+}
+
+.reviews__item {
+  padding-block: var(--space-5);
+  border-block-end: var(--border-hairline) solid var(--color-border);
+}
+
+.reviews__item:focus {
+  outline: none;
+}
+
+.reviews__item-title {
+  margin-block: var(--space-2) 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.reviews__body {
+  margin-block: var(--space-2) var(--space-3);
+  line-height: var(--leading-body);
+  white-space: pre-line;
+}
+
+.reviews__verified {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.reviews__verified::after {
+  content: ' \00b7 ';
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.reviews__more {
+  margin-block-start: var(--space-5);
+  text-align: center;
+}
+
+.reviews__error {
+  margin-block-start: var(--space-3);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+/* END OF FILE */
